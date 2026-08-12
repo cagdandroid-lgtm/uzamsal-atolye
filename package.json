@@ -1,0 +1,15 @@
+{
+  "name": "uzamsal-atolye",
+  "version": "1.0.0",
+  "description": "UYCEP Logic - Uzamsal Atölye: sınıf içi çok oyunculu uzamsal muhakeme oyunu",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "content": "node tools/generate-spatial.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  },
+  "license": "MIT"
+}

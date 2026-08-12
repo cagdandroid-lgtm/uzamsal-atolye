@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Uzamsal Atölye · UYCEP Logic</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🧊</text></svg>">
+</head>
+<body class="tema-e">
+
+<header class="ust-cubuk" id="ustCubuk" hidden>
+  <span class="rozet" id="rozetIstasyon">🎯 —</span>
+  <span class="rozet" id="rozetPuan">⭐ 0</span>
+  <span class="rozet seri" id="rozetSeri" hidden></span>
+  <span class="bosluk"></span>
+  <span class="rozet sayac" id="sayac" hidden>—</span>
+  <button class="btn btn-gri btn-kucuk" id="sesDugme" title="Sesi aç/kapat">🔊</button>
+</header>
+
+<main class="sahne-alan">
+  <!-- Giriş -->
+  <section id="ekranGiris" class="ekran kart">
+    <h1>🧊 Uzamsal Atölye</h1>
+    <p>Küpleri katla, yapıları çevir, aynısını inşa et. Adını yaz ve atölyeye katıl!</p>
+    <form class="giris-form" id="girisForm">
+      <label for="isim">Adın</label>
+      <input id="isim" maxlength="20" autocomplete="off" placeholder="Örn. Zeynep" required>
+      <button class="btn btn-yesil" type="submit">🚪 Atölyeye katıl</button>
+    </form>
+    <p class="uyari" id="girisHata" hidden></p>
+    <p class="ipucu">Sınıfta ya da uzaktan — herkes aynı bağlantıyı kullanır.</p>
+  </section>
+
+  <!-- Lobi / bekleme / duraklama -->
+  <section id="ekranBilgi" class="ekran" hidden></section>
+
+  <!-- Görev -->
+  <section id="ekranGorev" class="ekran" hidden></section>
+
+  <!-- Bekleme (mini oyun) -->
+  <section id="ekranBekleme" class="ekran" hidden>
+    <div class="kart">
+      <h2 id="beklemeBaslik">✅ Cevabın kaydedildi!</h2>
+      <p class="ipucu">Arkadaşların da bitirene kadar dilersen şunu oyna:</p>
+      <div class="kumanda">
+        <button class="btn btn-mavi btn-kucuk" id="bonusDugme">🧩 Bir görev daha ver</button>
+        <button class="btn btn-gri btn-kucuk" id="yildizDugme">⭐ Derinlik görevi</button>
+      </div>
+    </div>
+    <div class="mini-oyun kart" id="miniOyun"></div>
+  </section>
+
+  <!-- Bonus / yıldızlı görev -->
+  <section id="ekranBonus" class="ekran" hidden></section>
+
+  <!-- Sonuç, sıralama, final -->
+  <section id="ekranSonuc" class="ekran" hidden></section>
+  <section id="ekranSirala" class="ekran" hidden></section>
+  <section id="ekranFinal" class="ekran" hidden></section>
+
+  <!-- Takım hazırlığı -->
+  <section id="ekranTakim" class="ekran" hidden></section>
+</main>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/render.js"></script>
+<script src="/js/fx.js"></script>
+<script src="/js/minigames.js"></script>
+<script src="/js/stations.js"></script>
+<script src="/js/screens.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>

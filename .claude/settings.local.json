@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -e ' *)",
+      "Bash(node tools/generate-spatial.js)",
+      "Bash(perl -0pi -e \"s/function glyphMap\\\\\\(fs\\\\\\) \\\\{\\\\n  const o = \\\\{\\\\};\\\\n  for \\\\\\(const k of Object\\\\.keys\\\\\\(fs\\\\\\)\\\\\\) o\\\\[k\\\\] = fs\\\\[k\\\\]\\\\.s;\\\\n  return o;\\\\n\\\\}\\\\n//; s/glyphMap\\\\\\(fs\\\\\\)/fs/g\" tools/generate-spatial.js)",
+      "Bash(perl -pi -e \"s/  scoreHolder,\\\\n/  scoreHolder,\\\\n  idOf,\\\\n/ if 0; s/^  scoreHolder,$/  scoreHolder,\\\\n  idOf,/\" src/state.js)",
+      "Bash(perl -pi -e \"s/S\\\\.game_id_of\\\\\\(p\\\\\\)/S.idOf\\(p\\)/g\" src/rounds.js)",
+      "Bash(perl -0pi -e \"s/        Ses\\\\.acik && parlaSes\\\\\\(padler\\\\[i\\\\]\\\\.nota\\\\\\);/        Ses.pop\\(\\);/; s/    const parlaSes = \\\\\\(f\\\\\\) => Ses\\\\.tik && \\\\\\(function \\\\\\(\\\\\\) \\\\{ Ses\\\\.pop\\\\\\(\\\\\\); \\\\}\\\\\\)\\\\\\(\\\\\\);\\\\n//\" public/js/minigames.js)",
+      "Bash(perl -0pi -e \"s/    hideRanking: g\\\\.hideRanking,/    hideRanking: g.hideRanking,\\\\n    theme: g.group,/\" src/rounds.js)",
+      "Bash(npm install *)",
+      "Bash(node -e \"require\\('./src/socket'\\);require\\('./src/rounds'\\);require\\('./src/reveal'\\);console.log\\('moduller yuklendi'\\)\")",
+      "Bash(node tools/smoke-test.js 3111)",
+      "Read(//Users/cagdascetinkaya/Library/Caches/**)",
+      "Read(//Applications/**)",
+      "Bash(node -e \"try{require.resolve\\('puppeteer'\\);console.log\\('puppeteer var'\\)}catch\\(e\\){console.log\\('puppeteer yok'\\)}\")",
+      "Bash(\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --headless --disable-gpu --screenshot=giris.png --window-size=520,760 --virtual-time-budget=3000 http://localhost:3111/)",
+      "Bash(\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --headless --disable-gpu --screenshot=login.png --window-size=520,600 --virtual-time-budget=3000 http://localhost:3111/teacher)",
+      "Bash(python3 -)",
+      "Bash(node -e \"require\\('./src/rounds'\\)\")",
+      "Bash(node -e \"require\\('./src/socket'\\);console.log\\('ok'\\)\")",
+      "Bash(perl -0pi -e \"s/  transform: rotateX\\\\\\(-20deg\\\\\\) rotateY\\\\\\(-30deg\\\\\\);/  transform: rotateX\\(-27deg\\) rotateY\\(-33deg\\);/\" public/style.css)",
+      "Bash(node _drive.js)",
+      "Bash(\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --headless --disable-gpu --screenshot=ogrenci2.png --window-size=760,700 --virtual-time-budget=9000 \"http://localhost:3111/_seed.html\")"
+    ]
+  }
+}

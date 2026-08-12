@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Öğretmen Paneli · Uzamsal Atölye</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="tema-i">
+<div class="panel">
+
+  <div class="kart">
+    <h1>👩‍🏫 Uzamsal Atölye · Öğretmen Paneli</h1>
+    <div class="kumanda">
+      <label>Grup:
+        <select id="grup" class="kucuk-secim"></select>
+      </label>
+      <span class="rozet" id="durumRozet">⏹ Hazırlık</span>
+      <span class="rozet" id="sayimRozet">👥 0</span>
+      <span class="bosluk"></span>
+      <label class="rozet"><input type="checkbox" id="oto"> ⏭ Otomatik ilerlet</label>
+    </div>
+  </div>
+
+  <div class="kart">
+    <h2>🚏 Atölye turu</h2>
+    <p class="ipucu">İstasyonları sırayla aç; puanlar toplanarak devam eder.</p>
+    <div class="kumanda" id="istasyonlar"></div>
+    <hr style="border:none;border-top:1px solid var(--cizgi);margin:14px 0">
+    <div class="kumanda">
+      <button class="btn btn-yesil" id="devam">▶ Devam</button>
+      <button class="btn btn-sari" id="duraklat">⏸ Duraklat</button>
+      <button class="btn btn-mavi" id="sonraki">⏭ Sonraki görev</button>
+      <button class="btn btn-kirmizi" id="bitirTur">⏹ Turu bitir</button>
+      <div class="yikici">
+        <button class="btn btn-kirmizi" id="iptal">🚫 Soruyu iptal et</button>
+        <button class="btn btn-kirmizi" id="sifirla">♻ Sıfırla</button>
+      </div>
+    </div>
+    <div class="kumanda" style="margin-top:12px">
+      <label class="rozet"><input type="checkbox" id="kilit"> 🔒 Girişleri kilitle</label>
+      <label class="rozet"><input type="checkbox" id="isimKilit"> 🏷 İsimleri kilitle</label>
+      <label class="rozet"><input type="checkbox" id="gizle"> 🙈 Sıralamayı gizle</label>
+    </div>
+  </div>
+
+  <div class="panel-satir">
+    <div class="kart">
+      <h2>📊 Sıralama gösterimi</h2>
+      <div class="kumanda" id="siralamaKumanda">
+        <span>Çekilme süresi:</span>
+        <button class="btn btn-mavi btn-kucuk sure" data-s="5">5 sn</button>
+        <button class="btn btn-mavi btn-kucuk sure" data-s="10">10 sn</button>
+        <button class="btn btn-mavi btn-kucuk sure" data-s="20">20 sn</button>
+        <button class="btn btn-mavi btn-kucuk sure" data-s="30">30 sn</button>
+      </div>
+      <div id="siralamaDurum" class="ipucu" style="margin-top:10px"></div>
+      <div id="siralamaOnay" hidden style="margin-top:10px">
+        <div class="kumanda">
+          <label>Kapsam:
+            <select id="kapsam" class="kucuk-secim">
+              <option value="self">Yalnız kendi ayrıntısı</option>
+              <option value="full">Tam liste</option>
+            </select>
+          </label>
+          <label>İsimler:
+            <select id="isimModu" class="kucuk-secim">
+              <option value="open">İsimler açık</option>
+              <option value="hidden">İsimler gizli</option>
+            </select>
+          </label>
+        </div>
+        <div class="kumanda" style="margin-top:10px">
+          <button class="btn btn-yesil" id="gonder">📨 Gönder</button>
+          <button class="btn btn-gri" id="kapatSira">✖ Kapat</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="kart">
+      <h2>🏆 Canlı skor tablosu</h2>
+      <table class="liste"><tbody id="skorTablosu"></tbody></table>
+    </div>
+  </div>
+
+  <div class="kart">
+    <h2>🤝 Takım modu</h2>
+    <div class="kumanda">
+      <label class="rozet"><input type="checkbox" id="takimModu"> Takım modu açık</label>
+      <label>Takım boyutu: <input id="takimBoyut" class="kucuk-secim" type="number" min="2" max="5" value="2" style="width:70px"></label>
+      <button class="btn btn-mavi btn-kucuk" id="karistir">🔀 Karıştır</button>
+    </div>
+    <div id="takimlar" style="margin-top:10px"></div>
+  </div>
+
+  <div class="kart">
+    <h2>👥 Öğrenciler</h2>
+    <table class="liste">
+      <thead><tr><th>Durum</th><th>İsim</th><th>Puan</th><th>Doğru</th><th>Katman</th><th>İşlem</th></tr></thead>
+      <tbody id="ogrenciler"></tbody>
+    </table>
+  </div>
+
+  <div class="panel-satir">
+    <div class="kart">
+      <h2>⭐ Derinlik görevi yanıtları</h2>
+      <div id="yildizlar" class="gunluk"></div>
+    </div>
+    <div class="kart">
+      <h2>📜 Günlük</h2>
+      <div id="gunluk" class="gunluk"></div>
+    </div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/teacher.js"></script>
+</body>
+</html>

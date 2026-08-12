@@ -1,0 +1,252 @@
+/* Öğretmen paneli. Tüm kararlar sunucuya iletilir; panel yalnız kumanda eder. */
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const socket = io();
+  let D = null;
+
+  const gonder = (evt, veri) => socket.emit('teacher:' + evt, veri || {});
+  const el = (t, c, x) => {
+    const n = document.createElement(t);
+    if (c) n.className = c;
+    if (x !== undefined) n.textContent = x;
+    return n;
+  };
+
+  // ------------------------------------------------------------- kumandalar
+  $('grup').addEventListener('change', (e) => gonder('group', { group: e.target.value }));
+  $('devam').addEventListener('click', () => gonder('pause', { value: false }));
+  $('duraklat').addEventListener('click', () => gonder('pause', { value: true }));
+  $('sonraki').addEventListener('click', () => gonder('next'));
+  $('bitirTur').addEventListener('click', () => gonder('endRound'));
+  $('iptal').addEventListener('click', () => {
+    if (confirm('Bu sorudan dağıtılan TÜM puanlar herkesten geri alınacak. Onaylıyor musun?')) gonder('cancel');
+  });
+  $('sifirla').addEventListener('click', () => {
+    if (confirm('Oyun sıfırlanacak: tüm puanlar ve seriler silinir. Emin misin?')) gonder('reset');
+  });
+  $('kilit').addEventListener('change', (e) => gonder('lock', { value: e.target.checked }));
+  $('isimKilit').addEventListener('change', (e) => gonder('nameLock', { value: e.target.checked }));
+  $('gizle').addEventListener('change', (e) => gonder('hideRanking', { value: e.target.checked }));
+  $('oto').addEventListener('change', (e) => gonder('auto', { value: e.target.checked }));
+  $('takimModu').addEventListener('change', (e) =>
+    gonder('teamMode', { value: e.target.checked, size: Number($('takimBoyut').value) }));
+  $('karistir').addEventListener('click', () => gonder('shuffle'));
+
+  document.querySelectorAll('#siralamaKumanda .sure').forEach((b) =>
+    b.addEventListener('click', () => gonder('reveal', { action: 'start', seconds: Number(b.dataset.s) })));
+  $('gonder').addEventListener('click', () =>
+    gonder('reveal', { action: 'send', scope: $('kapsam').value, nameMode: $('isimModu').value }));
+  $('kapatSira').addEventListener('click', () => gonder('reveal', { action: 'close' }));
+
+  // Klavye kısayolları (yazı alanındayken devre dışı).
+  document.addEventListener('keydown', (e) => {
+    if (/input|textarea|select/i.test(e.target.tagName)) return;
+    const g = D && D.game;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      gonder('pause', { value: !(g && g.paused) });
+    } else if (e.key === 'n' || e.key === 'N') gonder('next');
+    else if (['1', '2', '3'].includes(e.key)) gonder('station', { index: Number(e.key) - 1 });
+    else if (e.key === 's' || e.key === 'S') gonder('reveal', { action: 'start', seconds: 10 });
+    else if (e.key === 'Enter' && D && D.reveal && D.reveal.stage !== 'wait') $('gonder').click();
+    else if (e.key === 'Escape') gonder('reveal', { action: 'close' });
+  });
+
+  socket.on('teacher:state', (d) => {
+    D = d;
+    ciz(d);
+  });
+  socket.on('teacher:sound', () => { /* katılım sesi öğretmende sessizdir */ });
+
+  // ------------------------------------------------------------------ çizim
+  function ciz(d) {
+    const g = d.game;
+    if ($('grup').options.length !== d.groups.length) {
+      $('grup').innerHTML = '';
+      d.groups.forEach((x) => {
+        const o = el('option', null, 'Grup ' + x);
+        o.value = x;
+        $('grup').appendChild(o);
+      });
+    }
+    $('grup').value = g.group;
+    $('kilit').checked = !!g.locked;
+    $('isimKilit').checked = !!g.nameLock;
+    $('gizle').checked = !!g.hideRanking;
+    $('oto').checked = !!g.autoAdvance;
+    $('takimModu').checked = !!g.teamMode;
+
+    const durum = g.phase === 'lobby' ? '⏹ Hazırlık'
+      : g.paused ? '⏸ Duraklatıldı'
+      : g.phase === 'task' ? `▶ ${g.stationName} · görev ${g.round + 1}/${g.roundTotal}`
+      : g.phase === 'between' ? '⏱ Sonuç sahnesi'
+      : '🏁 Final';
+    $('durumRozet').textContent = durum;
+    $('sayimRozet').textContent = `👥 ${d.players.filter((p) => p.online).length}/${d.players.length}`;
+
+    istasyonlar(d);
+    siralama(d);
+    skorTablosu(d);
+    ogrenciler(d);
+    takimlar(d);
+    liste($('yildizlar'), d.starAnswers.slice().reverse().map((s) => `⭐ ${s.name}: ${s.prompt} → “${s.text}”`));
+    liste($('gunluk'), d.log.slice().reverse().map((l) => `${new Date(l.at).toLocaleTimeString('tr')} · ${l.text}`));
+  }
+
+  function istasyonlar(d) {
+    const k = $('istasyonlar');
+    k.innerHTML = '';
+    d.game.order.forEach((id, i) => {
+      const st = d.stations.find((s) => s.id === id) || { name: id, emoji: '🎯' };
+      const aktif = d.game.stationIndex === i;
+      const b = el('button', 'btn ' + (aktif ? 'btn-yesil' : 'btn-gri'),
+        `${st.emoji} ${i + 1}. ${st.name}${aktif ? ' (açık)' : ''}`);
+      b.addEventListener('click', () => {
+        if (aktif && !confirm('Bu istasyon baştan başlatılacak. Onaylıyor musun?')) return;
+        gonder('station', { index: i });
+      });
+      k.appendChild(b);
+    });
+  }
+
+  function siralama(d) {
+    const r = d.reveal;
+    const onay = $('siralamaOnay');
+    if (!r) {
+      $('siralamaDurum').textContent = 'Sıralama ekranı kapalı.';
+      onay.hidden = true;
+      return;
+    }
+    if (r.stage === 'wait') {
+      const kalan = Math.max(0, Math.ceil((r.endsAt - Date.now()) / 1000));
+      $('siralamaDurum').textContent = `⏳ Çekilme süresi: ${kalan} sn · şu ana kadar çekilen: ${r.optOut}`;
+      onay.hidden = true;
+      setTimeout(() => D && siralama(D), 500);
+    } else if (r.stage === 'confirm') {
+      $('siralamaDurum').textContent = `✅ Süre doldu. ${r.optOut} öğrenci sıralamasını görmek istemedi. Gönder'e basmadan yayınlanmaz.`;
+      onay.hidden = false;
+    } else {
+      $('siralamaDurum').textContent = `📤 Sıralama yayınlandı (${r.scope === 'full' ? 'tam liste' : 'kişisel'}, ${r.nameMode === 'hidden' ? 'isimler gizli' : 'isimler açık'}).`;
+      onay.hidden = false;
+    }
+  }
+
+  function skorTablosu(d) {
+    const t = $('skorTablosu');
+    t.innerHTML = '';
+    d.leaderboard.forEach((e, i) => {
+      const tr = el('tr');
+      tr.appendChild(el('td', null, i + 1 + '.'));
+      const ad = el('td', null, (e.online ? '🟢 ' : '🔴 ') + e.name);
+      if (e.color) ad.style.borderLeft = '5px solid ' + e.color;
+      tr.appendChild(ad);
+      tr.appendChild(el('td', null, e.score + ' p'));
+      const dz = el('td');
+      const eksi = el('button', 'btn btn-gri btn-kucuk', '−5');
+      const arti = el('button', 'btn btn-gri btn-kucuk', '+5');
+      eksi.addEventListener('click', () => gonder('adjust', { id: e.id, delta: -5 }));
+      arti.addEventListener('click', () => gonder('adjust', { id: e.id, delta: 5 }));
+      dz.append(eksi, arti);
+      tr.appendChild(dz);
+      t.appendChild(tr);
+    });
+  }
+
+  function ogrenciler(d) {
+    const t = $('ogrenciler');
+    t.innerHTML = '';
+    d.players.forEach((p) => {
+      const tr = el('tr');
+      const durum = el('td');
+      durum.innerHTML = p.online
+        ? '<span class="durum-nokta acik"></span> çevrimiçi'
+        : '<span class="durum-nokta kapali"></span> çevrimdışı 🔴';
+      tr.appendChild(durum);
+      tr.appendChild(el('td', null, p.name + (p.answered ? ' ✅' : '')));
+      tr.appendChild(el('td', null, String(p.score)));
+      tr.appendChild(el('td', null, `${p.correct}/${p.total}`));
+
+      const katman = el('td');
+      const sec = el('select', 'kucuk-secim');
+      const varsayilan = el('option', null, 'Grup (' + d.game.group + ')');
+      varsayilan.value = '';
+      sec.appendChild(varsayilan);
+      d.groups.forEach((x) => {
+        const o = el('option', null, 'Katman ' + x);
+        o.value = x;
+        sec.appendChild(o);
+      });
+      sec.value = p.tier || '';
+      sec.title = 'Sonraki görevden itibaren geçerli olur';
+      sec.addEventListener('change', () => gonder('tier', { sid: p.sid, tier: sec.value }));
+      katman.appendChild(sec);
+      tr.appendChild(katman);
+
+      const islem = el('td');
+      const puan = el('button', 'btn btn-gri btn-kucuk', '± puan');
+      puan.addEventListener('click', () => {
+        const v = prompt(`${p.name} için puan düzeltmesi (örn. 20 veya -15):`, '0');
+        const n = Number(v);
+        if (n) gonder('adjust', { id: p.teamId && d.game.teamMode ? p.teamId : p.sid, delta: n });
+      });
+      const ad = el('button', 'btn btn-gri btn-kucuk', '✏ isim');
+      ad.addEventListener('click', () => {
+        const v = prompt('Yeni isim:', p.name);
+        if (v) gonder('rename', { sid: p.sid, name: v });
+      });
+      const at = el('button', 'btn btn-kirmizi btn-kucuk', '⛔ at');
+      at.addEventListener('click', () => {
+        if (confirm(`${p.name} oyundan çıkarılsın mı? (kısa süre aynı isimle giremez)`)) {
+          gonder('kick', { sid: p.sid });
+        }
+      });
+      islem.append(puan, ad, at);
+      tr.appendChild(islem);
+      t.appendChild(tr);
+    });
+  }
+
+  function takimlar(d) {
+    const k = $('takimlar');
+    k.innerHTML = '';
+    if (!d.game.teamMode) {
+      k.appendChild(el('p', 'ipucu', 'Takım modu kapalı. Açtığında sunucu öğrencileri otomatik eşleştirir.'));
+      return;
+    }
+    d.teams.forEach((t) => {
+      const kutu = el('div', 'rozet');
+      kutu.style.borderLeft = '6px solid ' + t.color;
+      kutu.style.margin = '4px 6px 4px 0';
+      kutu.appendChild(el('b', null, t.name));
+      kutu.appendChild(el('span', null, ` · ${t.score} p · `));
+      t.members.forEach((sid) => {
+        const p = d.players.find((x) => x.sid === sid);
+        if (!p) return;
+        const etiket = el('span', null, p.name + ' ');
+        const tasi = el('select', 'kucuk-secim');
+        d.teams.forEach((t2) => {
+          const o = el('option', null, t2.name);
+          o.value = t2.id;
+          tasi.appendChild(o);
+        });
+        tasi.value = t.id;
+        tasi.addEventListener('change', () => gonder('moveMember', { sid, teamId: tasi.value }));
+        kutu.append(etiket, tasi);
+      });
+      const yeniAd = el('button', 'btn btn-gri btn-kucuk', '✏');
+      yeniAd.title = 'Takım adını değiştir';
+      yeniAd.addEventListener('click', () => {
+        const v = prompt('Takım adı:', t.name);
+        if (v) gonder('renameTeam', { teamId: t.id, name: v });
+      });
+      kutu.appendChild(yeniAd);
+      k.appendChild(kutu);
+    });
+  }
+
+  function liste(kap, satirlar) {
+    kap.innerHTML = '';
+    satirlar.forEach((s) => kap.appendChild(el('div', null, s)));
+  }
+})();
