@@ -95,10 +95,48 @@
 
   <div class="kart">
     <h2>👥 Öğrenciler</h2>
+    <p class="ipucu">
+      <b>Kod</b> sütunu takma addır: kayıtlarda öğrencinin adı değil bu kod yazılır.
+      İsim ↔ kod eşlemesi yalnız bu paneldedir.
+    </p>
     <table class="liste">
-      <thead><tr><th>Durum</th><th>İsim</th><th>Puan</th><th>Doğru</th><th>Katman</th><th>İşlem</th></tr></thead>
+      <thead><tr><th>Durum</th><th>Kod</th><th>İsim</th><th>Puan</th><th>Doğru</th><th>Katman</th><th>İşlem</th></tr></thead>
       <tbody id="ogrenciler"></tbody>
     </table>
+  </div>
+
+  <div class="kart" id="olcmeKart">
+    <h2>📈 Ölçme ve raporlar</h2>
+    <div id="indirHatirlatma" class="uyari" hidden></div>
+    <p class="ipucu">
+      Veriler yalnız <b>bellekte</b> tutulur — sunucu yeniden başlarsa kaybolur.
+      Ders bitmeden CSV'yi indir.
+    </p>
+
+    <div class="kumanda">
+      <span class="rozet" id="olayRozet">🧾 0 kayıt</span>
+      <span class="rozet" id="dosyaRozet">📄 —</span>
+      <label>Dışa aktarım:
+        <select id="csvMod" class="kucuk-secim">
+          <option value="kodlu">Kodlu (araştırma için)</option>
+          <option value="isimli">İsimli (veli raporu için)</option>
+        </select>
+      </label>
+      <button class="btn btn-mavi" id="csvIndir">⬇ CSV indir (tüm öğrenciler)</button>
+    </div>
+
+    <div class="kumanda" style="margin-top:12px">
+      <button class="btn btn-mavi" id="karnelerIndir">🖨 Tüm Karneleri İndir</button>
+      <span class="ipucu">Her öğrenci için bir A4 sayfa, tek yazdırılabilir belge.</span>
+    </div>
+
+    <hr style="border:none;border-top:1px solid var(--cizgi);margin:14px 0">
+    <div class="kumanda">
+      <label class="btn btn-gri" for="oncekiCsv" style="cursor:pointer">📥 Önceki oturum CSV'sini yükle</label>
+      <input id="oncekiCsv" type="file" accept=".csv,text/csv" hidden>
+      <span id="oncekiDurum" class="ipucu">Yüklenirse öğrenci raporunda “geçen oturuma göre değişim” satırı görünür.</span>
+      <button class="btn btn-gri btn-kucuk" id="oncekiSil" hidden>✖ kaldır</button>
+    </div>
   </div>
 
   <div class="panel-satir">
@@ -113,7 +151,22 @@
   </div>
 </div>
 
+<!-- Öğrenci Raporu ekranı (yalnız öğretmen panelinde) -->
+<div class="ortu" id="raporOrtu" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="raporBaslik">
+    <div class="modal-ust">
+      <h2 id="raporBaslik">📄 Öğrenci Raporu</h2>
+      <button class="btn btn-gri btn-kucuk" id="raporKapat" aria-label="Kapat">✖ Kapat</button>
+    </div>
+    <div id="raporGovde"></div>
+    <div class="kumanda" style="margin-top:14px">
+      <a class="btn btn-mavi" id="karneBag" href="#" target="_blank" rel="noopener">🖨 Yazdırılabilir rapor (A4)</a>
+    </div>
+  </div>
+</div>
+
 <script src="/socket.io/socket.io.js"></script>
+<script src="/js/teacher-rapor.js"></script>
 <script src="/js/teacher.js"></script>
 </body>
 </html>

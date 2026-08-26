@@ -41,6 +41,28 @@ function getTask(tier, station, index) {
   return list[index % list.length];
 }
 
+/*
+ * Ölçme etiketleri. Görevin kendi damgası önce gelir; eksikse dosyadaki
+ * taskMeta tablosuna, o da yoksa istasyonun etiketine düşülür.
+ * CHC ve kategori bilgisi ÖĞRENCİYE HİÇ GİTMEZ (bkz. publicTask).
+ */
+function chcOf(task) {
+  if (!task) return [];
+  if (Array.isArray(task.chc) && task.chc.length) return task.chc;
+  const m = (db().taskMeta || {})[task.kind];
+  if (m && m.chc) return m.chc;
+  const st = stations().find((x) => x.id === task.station);
+  return (st && st.chc) || [];
+}
+
+function kategoriOf(task) {
+  if (!task) return '';
+  if (task.kategori) return task.kategori;
+  const m = (db().taskMeta || {})[task.kind];
+  if (m && m.kategori) return m.kategori;
+  return stationName(task.station);
+}
+
 function starTasks(tier, station) {
   const g = db().groups[tier];
   if (!g) return [];
@@ -111,6 +133,8 @@ module.exports = {
   getTask,
   taskCount,
   starTasks,
+  chcOf,
+  kategoriOf,
   publicTask,
   checkAnswer,
   STATION_ORDER,

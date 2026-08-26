@@ -42,16 +42,63 @@ const state = {
   starAnswers: [], // {name, prompt, text, at}
   log: [],
   kicked: new Map(), // isim(küçük harf) -> zaman damgası
+
+  // İsim ↔ kod eşlemesi: YALNIZ öğretmen panelinde yaşar. Oyuncu atılsa da
+  // burada kalır ki kayıtlardaki kod bir isme çözülebilsin.
+  roster: new Map(), // kod -> {code, name, sid}
+
+  // Ölçme ve veri standardı (bkz. src/measure.js). Veri BELLEKTE tutulur.
+  measure: {
+    events: [], // standart 12 sütunluk olay satırları
+    attempts: new Map(), // "kod::gorev_id" -> deneme sayısı
+    previous: null, // içe aktarılan önceki oturum özeti
+    exportedAt: null,
+    dirty: false,
+    seq: 0,
+  },
 };
 
 const KICK_COOLDOWN_MS = 3 * 60 * 1000;
 let teamSeq = 0;
+
+// -------------------------------------------------------- takma ad (kod)
+/*
+ * Kayıtlarda öğrencinin ADI değil KODU yazılır (ör. E-07). Kod ilk girişte
+ * verilir ve oturum boyunca değişmez; isim değişse de kod aynı kalır.
+ * Türkçe 'i' → 'İ' sorununu doğurmasın diye harf tablodan seçilir.
+ */
+const CODE_LETTER = { e: 'E', i: 'I', c: 'C', p: 'P' };
+
+function assignCode(player) {
+  if (player.code) return player.code;
+  const harf = CODE_LETTER[state.game.group] || 'X';
+  const n = ++state.measure.seq;
+  player.code = `${harf}-${String(n).padStart(2, '0')}`;
+  state.roster.set(player.code, { code: player.code, name: player.name, sid: player.sid });
+  return player.code;
+}
+
+const codeOf = (player) => player.code || assignCode(player);
+
+/** Kodu isme çözer (isimli CSV ve karne için). Atılan öğrenci de bulunur. */
+function nameOfCode(code) {
+  const r = state.roster.get(code);
+  return r ? r.name : code;
+}
+
+/** İsim değişince eşleme tablosu da güncellenir. */
+function touchRoster(player) {
+  if (!player.code) return;
+  const r = state.roster.get(player.code);
+  if (r) { r.name = player.name; r.sid = player.sid; }
+}
 
 // ------------------------------------------------------------------ oyuncu
 function newPlayer(sid, name) {
   return {
     sid,
     name,
+    code: null, // takma ad (E-07) — ilk girişte atanır
     socketId: null,
     online: false,
     score: 0,
@@ -216,6 +263,10 @@ module.exports = {
   norm,
   lower,
   findByName,
+  assignCode,
+  codeOf,
+  nameOfCode,
+  touchRoster,
   isKicked,
   tierOf,
   teamOf,

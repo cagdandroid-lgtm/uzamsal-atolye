@@ -297,3 +297,34 @@ table.liste th { color: var(--metin-soluk); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
+
+/* ------------------------------------ öğrenci raporu (yalnız öğretmen paneli) */
+.ortu {
+  position: fixed; inset: 0; z-index: 80; background: rgba(20, 22, 30, .55);
+  display: grid; place-items: center; padding: 16px; overflow: auto;
+}
+.ortu[hidden] { display: none; }
+.modal {
+  background: var(--zemin2); color: var(--metin); border-radius: var(--yuvarlak);
+  box-shadow: var(--golge); padding: 20px; width: min(760px, 100%);
+  max-height: 90vh; overflow: auto; animation: girisYumusak .25s ease both;
+}
+.modal-ust { display: flex; align-items: center; gap: 12px; }
+.modal-ust h2 { margin: 0; flex: 1; }
+.modal h3 { margin: 18px 0 6px; font-size: 1rem; }
+
+.ozet-izgara { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+@media (max-width: 620px) { .ozet-izgara { grid-template-columns: repeat(2, 1fr); } }
+.ozet-kutu {
+  border: 2px solid var(--cizgi); border-radius: 14px; padding: 10px; text-align: center;
+}
+.ozet-kutu .buyuk { font-size: 1.7rem; font-weight: 800; line-height: 1.15; }
+
+/* Oran çubuğu bilgiyi TEK BAŞINA taşımaz: yanındaki sütunda sayı ve yüzde durur. */
+.oran-cubuk { height: 10px; min-width: 90px; border-radius: 999px; background: var(--zemin); overflow: hidden; }
+.oran-cubuk i { display: block; height: 100%; background: var(--yesil); }
+
+.degisim-satir {
+  margin-top: 12px; padding: 8px 12px; border-radius: 12px;
+  background: var(--zemin); border: 1px solid var(--cizgi); font-weight: 600;
+}

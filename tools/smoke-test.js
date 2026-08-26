@@ -24,6 +24,27 @@ const kontrol = (ad, kosul) => {
 };
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** Öğretmen rotalarından düz metin/CSV çeker (çerez verilmezse yetki denenir). */
+function metinAl(yol, cerez) {
+  return new Promise((ok, hataFn) => {
+    const istek = http.request(
+      { port: PORT, path: yol, method: 'GET', headers: cerez ? { Cookie: cerez } : {} },
+      (res) => {
+        let govde = '';
+        res.setEncoding('utf8');
+        res.on('data', (c) => (govde += c));
+        res.on('end', () => ok({
+          status: res.statusCode,
+          disposition: res.headers['content-disposition'],
+          body: govde,
+        }));
+      }
+    );
+    istek.on('error', hataFn);
+    istek.end();
+  });
+}
+
 function girisYap() {
   return new Promise((ok, hataFn) => {
     const govde = 'password=uycep-local';
@@ -175,10 +196,74 @@ async function main() {
     kontrol('takım görev ekranı bulundu', false);
   }
 
+  // -------------------------------------------------- ölçme ve veri standardı
+  const STANDART = ['zaman', 'oyun', 'set_veya_paket', 'grup', 'ogrenci_kod', 'gorev_id',
+    'kategori', 'chc', 'zorluk', 'sonuc', 'sure_sn', 'deneme', 'ipucu_kullanildi'];
+
+  kontrol('her öğrenciye takma ad (kod) verildi',
+    ogretmenDurum.players.every((p) => /^[EIC]-\d{2}$/.test(p.code || '')));
+  kontrol('kodlar tekrarsız',
+    new Set(ogretmenDurum.players.map((p) => p.code)).size === ogretmenDurum.players.length);
+  kontrol('isim ↔ kod eşlemesi panelde var',
+    Array.isArray(ogretmenDurum.roster) && ogretmenDurum.roster.length === ogretmenDurum.players.length);
+  kontrol('öğrenci paketinde kod/eşleme SIZMIYOR',
+    !JSON.stringify(ogrenciler[1].durum).match(/ogrenci_kod|roster|"code"/));
+  kontrol('olay kaydı doldu', ogretmenDurum.measure.olay > 0);
+
+  const csvKodlu = await metinAl('/teacher/rapor.csv?mod=kodlu', cerez);
+  const basliklar = csvKodlu.body.replace(/^\uFEFF/, '').split('\r\n')[0].split(',');
+  kontrol('CSV sütun adları standarda birebir uyuyor',
+    JSON.stringify(basliklar) === JSON.stringify(STANDART));
+  kontrol('CSV dosya adı standardı <oyun>_<grup>_<tarih>.csv',
+    /filename="uzamsal-atolye_[eic]_\d{4}-\d{2}-\d{2}\.csv"/.test(csvKodlu.disposition || ''));
+  const kodluSatir = csvKodlu.body.replace(/^\uFEFF/, '').split('\r\n')[1].split(',');
+  kontrol('kodlu CSV isim değil KOD yazıyor',
+    /^[EIC]-\d{2}$/.test(kodluSatir[4]) && !csvKodlu.body.includes('Öğrenci1'));
+  kontrol('kodlu CSV tüm öğrencileri tek dosyada topluyor',
+    new Set(csvKodlu.body.split('\r\n').slice(1).filter(Boolean).map((r) => r.split(',')[4])).size > 1);
+  kontrol('sonuc sütunu yalnız standart değerleri alıyor',
+    csvKodlu.body.split('\r\n').slice(1).filter(Boolean)
+      .every((r) => ['dogru', 'yanlis', 'atlandi'].includes(r.split(',')[9])));
+  kontrol('chc etiketi kayda düştü',
+    csvKodlu.body.split('\r\n').slice(1).filter(Boolean).every((r) => /Gv/.test(r.split(',')[7])));
+
+  const csvIsimli = await metinAl('/teacher/rapor.csv?mod=isimli', cerez);
+  const isimliBaslik = csvIsimli.body.replace(/^\uFEFF/, '').split('\r\n')[0].split(',');
+  kontrol('isimli CSV standart 12 sütunu bozmadan isim ekliyor',
+    JSON.stringify(isimliBaslik.slice(0, 13)) === JSON.stringify(STANDART) &&
+    isimliBaslik[13] === 'ogrenci_ad' && csvIsimli.body.includes('Öğrenci'));
+
+  const rapor = await new Promise((ok) => ogretmen.emit('teacher:report', { sid: ogrenciler[1].sid }, ok));
+  kontrol('öğrenci raporu üretildi', !!rapor && rapor.toplamGorev > 0);
+  kontrol('raporda kategori bazlı döküm var', rapor.kategoriler.length > 0);
+  kontrol('raporda ortalama süre ve seri var',
+    rapor.ortalamaSure !== null && typeof rapor.enUzunSeri === 'number');
+
+  const karne = await metinAl('/teacher/karne?sid=' + ogrenciler[1].sid, cerez);
+  kontrol('tek öğrenci karnesi A4 yazdırılabilir',
+    /@page[^}]*A4/.test(karne.body) && karne.body.includes('Öğrenci Karnesi'));
+  const hepsi = await metinAl('/teacher/karneler', cerez);
+  const sayfaSayisi = (hepsi.body.match(/class="sayfa"/g) || []).length;
+  kontrol(`tüm karneler tek belgede (${sayfaSayisi} sayfa)`, sayfaSayisi === ogretmenDurum.players.length);
+
+  const yetkisiz = await metinAl('/teacher/rapor.csv', null);
+  kontrol('öğrenci CSV rotasına giremiyor', yetkisiz.status === 403);
+  const yetkisizKarne = await metinAl('/teacher/karneler', null);
+  kontrol('öğrenci karne rotasına giremiyor', yetkisizKarne.status === 403);
+
+  // Önceki oturum CSV'si → "geçen oturuma göre değişim"
+  const iceAktar = await new Promise((ok) =>
+    ogretmen.emit('teacher:importPrev', { csv: csvIsimli.body }, ok));
+  kontrol('önceki oturum CSV\'si içe aktarıldı', !!(iceAktar && iceAktar.ok));
+  const rapor2 = await new Promise((ok) => ogretmen.emit('teacher:report', { sid: ogrenciler[1].sid }, ok));
+  kontrol('raporda "geçen oturuma göre değişim" satırı belirdi', !!rapor2.onceki);
+
   // ------------------------------------------------------------ kapanış
+  const olayOnce = ogretmenDurum.measure.olay;
   ogretmen.emit('teacher:reset', {});
   await bekle(300);
   kontrol('sıfırlama tüm puanları temizledi', ogretmenDurum.players.every((p) => p.score === 0));
+  kontrol('sıfırlama ölçüm kayıtlarını SİLMEDİ', ogretmenDurum.measure.olay === olayOnce);
 
   console.log(hata ? `\n❌ ${hata} kontrol başarısız` : '\n✅ Tüm kontroller geçti');
   ogrenciler.forEach((o) => o.s.close());

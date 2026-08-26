@@ -39,10 +39,37 @@ const STAR_TASKS = {
 };
 
 const STATIONS = [
-  { id: 'acinim', name: 'Açınım Avcısı', emoji: '📦', desc: 'Açınımı katla, küpü bul.' },
-  { id: 'dondur', name: 'Döndür Bakalım', emoji: '🔄', desc: 'Yapıya farklı yönlerden bak.' },
-  { id: 'kopyala', name: 'Kopyala', emoji: '🧱', desc: 'Hedef yapının aynısını inşa et.' },
+  { id: 'acinim', name: 'Açınım Avcısı', emoji: '📦', desc: 'Açınımı katla, küpü bul.', chc: ['Gv', 'Gf'] },
+  { id: 'dondur', name: 'Döndür Bakalım', emoji: '🔄', desc: 'Yapıya farklı yönlerden bak.', chc: ['Gv', 'Gs'] },
+  { id: 'kopyala', name: 'Kopyala', emoji: '🧱', desc: 'Hedef yapının aynısını inşa et.', chc: ['Gv', 'Gsm'] },
 ];
+
+/*
+ * Görev türü → ölçme etiketleri.
+ *   chc      : CHC geniş yetenek alanları (birincil önce). Öğrenciye ASLA gösterilmez;
+ *              yalnız öğretmen paneli ve CSV olay kaydı için vardır.
+ *   kategori : Öğrenci raporundaki "kategori bazlı doğruluk" dökümünün satır adı.
+ * Her görev bu tablodan damgalanır (aşağıda stampMeta), ayrıca tablo dosyaya
+ * `taskMeta` olarak yazılır ki sunucu tarafında yedek çözüm olarak kullanılabilsin.
+ */
+const TASK_META = {
+  net2cube: { chc: ['Gv', 'Gf'], kategori: 'Açınım → Küp' },
+  cube2net: { chc: ['Gv', 'Gf'], kategori: 'Küp → Açınım' },
+  validity: { chc: ['Gv', 'Gf'], kategori: 'Geçerli Açınım' },
+  view: { chc: ['Gv', 'Gs'], kategori: 'Görünüş Bulma' },
+  hidden: { chc: ['Gv', 'Gq'], kategori: 'Gizli Yüz Sayma' },
+  build: { chc: ['Gv', 'Gsm'], kategori: 'Yapı Kopyalama' },
+  star: { chc: ['Gf', 'Gc'], kategori: 'Derinlik Görevi' },
+};
+
+/** Göreve chc/kategori damgası basar (ölçme standardı: her görev etiketlenir). */
+function stampMeta(task, kind) {
+  const m = TASK_META[kind || task.kind];
+  assert(m, `${task.id}: bilinmeyen görev türü "${kind || task.kind}" — TASK_META eksik`);
+  task.chc = m.chc.slice();
+  task.kategori = m.kategori;
+  return task;
+}
 
 // ------------------------------------------------------------- doğrulamalar
 let checks = 0;
@@ -132,7 +159,9 @@ function buildGroup(group) {
   tasks.acinim.forEach(verifyAcinim);
   tasks.dondur.forEach(verifyDondur);
   tasks.kopyala.forEach(verifyKopyala);
-  return { grup: group, tasks, star: STAR_TASKS[group] };
+  for (const st of Object.keys(tasks)) tasks[st].forEach((t) => stampMeta(t));
+  const star = STAR_TASKS[group].map((t) => stampMeta({ ...t }, 'star'));
+  return { grup: group, tasks, star };
 }
 
 function verifyNetCoverage(cTasks) {
@@ -151,6 +180,8 @@ function main() {
     version: 1,
     olusturma: 'tools/generate-spatial.js (npm run content)',
     stations: STATIONS,
+    // Ölçme etiketleri (CHC + rapor kategorisi) görev türü bazında.
+    taskMeta: TASK_META,
     // Katman merdiveni: erken bitiren öğrenci bir üst katmandan içerik alır.
     ladder: { e: 'i', i: 'c', c: 'c' },
     groups: {},

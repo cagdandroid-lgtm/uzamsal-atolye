@@ -9,6 +9,7 @@
  */
 
 const content = require('./content');
+const measure = require('./measure');
 const S = require('./state');
 const { state } = S;
 
@@ -110,6 +111,7 @@ function teacherView() {
     players: [...state.players.values()].map((p) => ({
       sid: p.sid,
       name: p.name,
+      code: S.codeOf(p), // takma ad — isim↔kod eşlemesi yalnız burada görünür
       online: p.online,
       score: p.score,
       streak: p.streak,
@@ -138,6 +140,9 @@ function teacherView() {
       : null,
     starAnswers: state.starAnswers.slice(-40),
     log: state.log.slice(-40),
+    // Ölçme özeti: olay sayısı, indirme durumu, ders sonu hatırlatması.
+    measure: measure.summary(),
+    roster: measure.roster(),
   };
 }
 

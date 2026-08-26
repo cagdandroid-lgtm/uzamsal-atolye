@@ -191,6 +191,113 @@ benzediği için seçilmedi.
   kapatılır, tercih hatırlanır.
 * Dokunma hedefleri ≥46px, gövde metni 17px, mobil/tablet uyumlu.
 
+## Ölçme ve veri standardı
+
+Her cevap/görev için sunucu **tek bir olay satırı** yazar. Sütun adları UYCEP
+Logic'in tüm oyunlarında birebir aynıdır — oyunlar arası birleştirilebilirlik
+(ve akademik analiz) buna bağlıdır, bu yüzden **asla değiştirilemez**.
+
+| Sütun | Bu oyunda karşılığı |
+|---|---|
+| `zaman` | ISO 8601 zaman damgası |
+| `oyun` | sabit: `uzamsal-atolye` |
+| `set_veya_paket` | **istasyon** kimliği (`acinim` / `dondur` / `kopyala`) |
+| `grup` | sınıfın oynadığı grup (`e` / `i` / `c`) |
+| `ogrenci_kod` | takma ad (`E-07`) — öğrencinin **adı kayda yazılmaz** |
+| `gorev_id` | `data/spatial.json` görev kimliği (ör. `acinim-i-3`) |
+| `kategori` | rapor dökümü satırı (ör. `Açınım → Küp`) |
+| `chc` | görevin CHC etiketleri, `\|` ile ayrık (ör. `Gv\|Gf`) |
+| `zorluk` | görevin katmanı (`e` / `i` / `c`) |
+| `sonuc` | `dogru` \| `yanlis` \| `atlandi` |
+| `sure_sn` | cevaba kadar geçen süre, 1 ondalık (atlananda boş) |
+| `deneme` | bu öğrencinin bu göreve kaçıncı denemesi (1'den başlar) |
+| `ipucu_kullanildi` | `1` / `0` |
+
+Kaydedilenler: **tur görevleri**, süresi dolup cevaplanmayanlar (`atlandi`) ve
+**tavansız yol** ek görevleri (üst katmandan geldiği için `zorluk` sütununda
+üst katman görünür, `deneme` sayacı kendiliğinden artar). Yıldızlı derinlik
+görevleri puanlanmadığı için olay kaydına girmez; yanıtları panelde ve karnede
+listelenir.
+
+> ⚠️ `ipucu_kullanildi` bu oyunda **her zaman `1`** olur: ipucu görev ekranında
+> sürekli açıktır, "ipucunu aç" diye ayrı bir hamle yoktur. Sütun şema
+> bütünlüğü için doldurulur; anlamı "görevde ipucu vardı ve öğrenci gördü"
+> demektir (ipucusuz bir görev eklenirse `0` yazılır).
+
+### Takma ad (kod)
+
+* Öğrenci ilk girişinde koduna otomatik bağlanır: **grup harfi + sıra numarası**
+  (`E-01`, `E-02`, …). Kod oturum boyunca değişmez; öğretmen ismi değiştirse de
+  kod aynı kalır, öğrenci atılsa bile eşleme tabloda kalır (kayıttaki kod hep
+  bir isme çözülebilsin diye).
+* Harf, öğrencinin **katıldığı andaki** grup harfidir — bu yüzden grubu
+  öğrenciler girmeden önce seçmek en temizidir.
+* İsim ↔ kod eşlemesi **yalnız öğretmen panelinde** yaşar (Öğrenciler
+  tablosundaki `Kod` sütunu). Öğrenci istemcisine giden hiçbir pakette kod,
+  eşleme tablosu veya olay kaydı bulunmaz.
+
+### CSV dışa aktarım
+
+Panelde **📈 Ölçme ve raporlar** kartından tek tık. CSV her zaman oturumdaki
+**TÜM öğrencileri tek dosyada** içerir.
+
+| Mod | İçerik | Kullanım |
+|---|---|---|
+| **Kodlu** | tam olarak standart 12 sütun | araştırma / birleştirme |
+| **İsimli** | aynı 12 sütun + sonda `ogrenci_ad` | veli raporu |
+
+İsimli mod standart sütunları **değiştirmez**, sonuna bir sütun **ekler** —
+böylece dosya hem veli için okunur kalır hem de araştırma tarafında şema
+bozulmadan birleştirilebilir.
+
+Dosya adı standardı: `<oyun>_<grup>_<tarih>.csv` →
+`uzamsal-atolye_i_2026-08-26.csv` (isimli modda `…_isimli.csv`).
+
+> **Veri bellekte tutulur.** Render'ın diski kalıcı değildir; sunucu yeniden
+> başlarsa oturumun kaydı kaybolur. Oyun finale gelince panelde büyük bir
+> **"📥 Ders bitti — raporu indirmeyi unutma!"** hatırlatması belirir.
+> "♻ Sıfırla" puanları temizler ama **ölçüm kayıtlarını silmez**.
+
+### Öğrenci Raporu ekranı
+
+Öğrenciler tablosunda **📄 rapor** düğmesi tek ekranlık bir özet açar:
+
+* genel doğruluk yüzdesi, doğru/toplam görev, ortalama süre, en uzun seri
+* **kategori bazlı doğruluk dökümü** (oran çubuğu + sayı + yüzde bir arada —
+  bilgi asla yalnız renkle verilmez)
+* istasyon dökümü, rozetler, ek görevler, yıldızlı görev yanıtları
+* önceki oturum CSV'si yüklüyse **"geçen oturuma göre değişim"** satırı
+
+### Yazdırılabilir veli karnesi (A4)
+
+| Düğme | Çıktı |
+|---|---|
+| Rapor ekranındaki **🖨 Yazdırılabilir rapor (A4)** | tek öğrenci, tek sayfa |
+| Ölçme kartındaki **🖨 Tüm Karneleri İndir** | sınıftaki her öğrenci için **bir A4 sayfa**, tek belge |
+
+Karne sade ve veli diline uygundur: kategori adlarının yanında jargonsuz birer
+açıklama durur ("Açık kâğıdı zihninde katlayıp hangi kutunun oluştuğunu bulma"),
+kademe `e/i/c` yerine **Başlangıç / Gelişim / İleri** diye yazılır ve altta
+"bu bir sınav sonucu değildir" notu bulunur. Sayfa tarayıcıda açılır; **Yazdır →
+PDF olarak kaydet** ile çıktı alınır. Veli toplantısı öncesi tüm evrak tek
+tıkla hazırdır.
+
+### Önceki oturumla karşılaştırma
+
+Ölçme kartındaki **📥 Önceki oturum CSV'sini yükle** ile geçen dersin dosyası
+okunur (kodlu da isimli de olur). Eşleştirme önce **koda**, kod tutmazsa
+**isme** bakar. Yüklendiğinde hem rapor ekranında hem karnede "geçen oturuma
+göre değişim" satırı belirir.
+
+### Gizlilik
+
+Bu bölümdeki hiçbir şey öğrenci ekranında görünmez: kod, olay kaydı, CHC
+etiketi, kategori dökümü, karne ve CSV rotalarının tamamı öğretmen çerezi
+ister (`/teacher/rapor.csv`, `/teacher/karne`, `/teacher/karneler` → çerezsiz
+`403`). Zorluk gizliliği ve sıralama kuralları aynen sürer.
+
+---
+
 ## Öğretmen kısayolları
 
 | Tuş | İşlev |
@@ -219,6 +326,8 @@ src/views.js           İstemcilere giden görünüm paketleri
 src/rounds.js          Tur yaşam döngüsü, puanlama, iptal, sıfırlama
 src/reveal.js          Üç aşamalı sıralama gösterimi, rozetler, final
 src/scoring.js         Puan formülü
+src/measure.js         Ölçme standardı: 12 sütunluk olay kaydı, CSV, öğrenci raporu
+src/karne.js           A4 yazdırılabilir veli karnesi (tek / toplu)
 public/index.html      Öğrenci ekranı
 public/teacher.html    Öğretmen paneli
 public/js/render.js    CSS 3D çizim (açınım, küp, yapı, görünüş ızgarası)
@@ -227,6 +336,8 @@ public/js/screens.js   Sonuç sahnesi, sıralama, final
 public/js/minigames.js Bekleme mini oyunları
 public/js/fx.js        Ses + konfeti + sayaç animasyonu
 public/js/app.js       Öğrenci istemcisi
+public/js/teacher.js   Öğretmen paneli kumandası
+public/js/teacher-rapor.js  Panelin ölçme/rapor bölümü (CSV, karne, rapor ekranı)
 data/spatial.json      Tüm içerik (üretilmiş + doğrulanmış)
 tools/                 İçerik üreticisi, geometri kitaplığı, duman testi
 ```
@@ -240,7 +351,10 @@ JSON yorum desteklemediği için şema burada belgelenir.
 ```jsonc
 {
   "version": 1,
-  "stations": [ { "id": "acinim", "name": "Açınım Avcısı", "emoji": "📦", "desc": "…" } ],
+  "stations": [ { "id": "acinim", "name": "Açınım Avcısı", "emoji": "📦",
+                  "desc": "…", "chc": ["Gv","Gf"] } ],
+  // görev türü → ölçme etiketleri (her görev bundan damgalanır; yedek çözüm)
+  "taskMeta": { "net2cube": { "chc": ["Gv","Gf"], "kategori": "Açınım → Küp" }, … },
   "ladder": { "e": "i", "i": "c", "c": "c" },   // erken bitirene verilecek üst katman
   "groups": {
     "e": {                       // "grup" alanı: e | i | c (gerekirse p)
@@ -266,6 +380,14 @@ JSON yorum desteklemediği için şema burada belgelenir.
 | `options` | tam 4 seçenek (inşa görevlerinde yok) |
 | `answer` | doğru seçeneğin indeksi (öğrenciye **gitmez**) |
 | `explain` | öğretmen için gerekçe (öğrenciye **gitmez**) |
+| `chc` | CHC etiketleri, ör. `["Gv","Gf"]` (öğrenciye **gitmez**) |
+| `kategori` | rapor dökümü satır adı, ör. `Açınım → Küp` (öğrenciye **gitmez**) |
+
+CHC eşlemesi: birincil alan her istasyonda **Gv** (görsel-uzamsal işleme);
+ikincil alan görev türüne göre değişir — açınım görevlerinde **Gf** (akıcı akıl
+yürütme), görünüş bulmada **Gs** (işlem hızı), gizli yüz saymada **Gq** (nicel
+akıl yürütme), yapı kopyalamada **Gsm** (çalışma belleği). Etiketler
+`tools/generate-spatial.js` içindeki `TASK_META` tablosundan basılır.
 
 ### Türlere özel alanlar
 
@@ -297,7 +419,7 @@ doğrulandı**. `npm run content` çıktısı:
 ```
 ✅ data/spatial.json yazıldı
    Grup başına 12 görev × 3 istasyon × 3 grup = 108 görev
-   1285 bağımsız doğrulama geçti (katlama, izdüşüm, temas yüzü).
+   1402 bağımsız doğrulama geçti (katlama, izdüşüm, temas yüzü).
    Geçerli açınım: 11 / geçersiz çeldirici havuzu: 24
 ```
 
@@ -335,3 +457,4 @@ doğrulama eksiksizdir.
 | 60fps akıcı döndürme | Yalnız kapsayıcının `transform`'u animasyonlanır (`will-change: transform`), düzen/boyama tetiklenmez; blok sayısı ≤9 |
 | Renk körlüğü | Glif + doku + renk birlikte; ızgara ve blok yüzleri taramalı; düğmelerde ikon + metin |
 | `c` çeldiricileri doğrulanmış | Geçersiz açınımlar 24'lük hesaplanmış havuzdan; her seçenek üretim sonrası bağımsız olarak yeniden katlanarak sınanır |
+| Ölçme standardı | 12 sütunlu olay kaydı sabit adlarla; takma ad; isimli/kodlu tek dosya CSV; öğrenci raporu; tek ve toplu A4 karne — hepsi `node tools/smoke-test.js` içinde sınanır |

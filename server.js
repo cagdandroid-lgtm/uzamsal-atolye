@@ -9,6 +9,9 @@ const { Server } = require('socket.io');
 const authLib = require('./src/auth');
 const content = require('./src/content');
 const socketLayer = require('./src/socket');
+const measure = require('./src/measure');
+const karne = require('./src/karne');
+const S = require('./src/state');
 
 const app = express();
 const server = http.createServer(app);
@@ -21,7 +24,7 @@ app.use(express.urlencoded({ extended: false }));
 
 // teacher.html / teacher.js'e doğrudan erişim engellenir.
 app.use((req, res, next) => {
-  if (/^\/(teacher\.html|js\/teacher\.js)/.test(req.path) && !auth.reqIsTeacher(req)) {
+  if (/^\/(teacher\.html|js\/teacher(-[a-z]+)?\.js)/.test(req.path) && !auth.reqIsTeacher(req)) {
     return res.status(403).send(loginPage('Bu sayfaya doğrudan giremezsin.'));
   }
   next();
@@ -47,6 +50,36 @@ app.post('/teacher/login', (req, res) => {
     `${authLib.COOKIE}=${auth.issue()}; Path=/; HttpOnly; SameSite=Lax; Max-Age=43200`
   );
   res.redirect('/teacher');
+});
+
+// -------------------------------------------------- ölçme çıktıları (öğretmen)
+/*
+ * Veri BELLEKTE tutulur (Render diski kalıcı değildir) — bu rotalar o anki
+ * oturumun kaydını üretir. Hepsi öğretmen çerezi ister; öğrenci erişemez.
+ */
+const teacherOnly = (req, res, next) =>
+  auth.reqIsTeacher(req) ? next() : res.status(403).send(loginPage('Bu sayfa yalnız öğretmene açıktır.'));
+
+/** Oturumdaki TÜM öğrenciler tek CSV dosyasında. */
+app.get('/teacher/rapor.csv', teacherOnly, (req, res) => {
+  const mod = req.query.mod === 'isimli' ? 'isimli' : 'kodlu';
+  const ad = measure.fileName(mod === 'isimli' ? '_isimli.csv' : '.csv');
+  measure.markExported(mod);
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="${ad}"`);
+  res.send(measure.csv(mod));
+});
+
+/** Tek öğrencinin A4 veli karnesi. */
+app.get('/teacher/karne', teacherOnly, (req, res) => {
+  const p = S.state.players.get(String(req.query.sid || ''));
+  if (!p) return res.status(404).send(karne.shell('Karne', '<section class="sayfa"><p>Öğrenci bulunamadı.</p></section>'));
+  res.send(karne.tek(p, { mode: req.query.mod }));
+});
+
+/** Tüm karneler: öğrenci başına bir A4 sayfa, tek yazdırılabilir belge. */
+app.get('/teacher/karneler', teacherOnly, (req, res) => {
+  res.send(karne.toplu({ mode: req.query.mod }));
 });
 
 app.get('/saglik', (_req, res) => res.json({ ok: true, oyun: 'uzamsal-atolye' }));

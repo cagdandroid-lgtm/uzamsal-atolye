@@ -23,7 +23,7 @@
     if (confirm('Bu sorudan dağıtılan TÜM puanlar herkesten geri alınacak. Onaylıyor musun?')) gonder('cancel');
   });
   $('sifirla').addEventListener('click', () => {
-    if (confirm('Oyun sıfırlanacak: tüm puanlar ve seriler silinir. Emin misin?')) gonder('reset');
+    if (confirm('Oyun sıfırlanacak: tüm puanlar ve seriler silinir.\nÖlçüm kayıtları (CSV) KORUNUR. Emin misin?')) gonder('reset');
   });
   $('kilit').addEventListener('change', (e) => gonder('lock', { value: e.target.checked }));
   $('isimKilit').addEventListener('change', (e) => gonder('nameLock', { value: e.target.checked }));
@@ -52,6 +52,9 @@
     else if (e.key === 'Enter' && D && D.reveal && D.reveal.stage !== 'wait') $('gonder').click();
     else if (e.key === 'Escape') gonder('reveal', { action: 'close' });
   });
+
+  // Ölçme ve raporlar bölümü ayrı modülde (bkz. teacher-rapor.js).
+  PanelRapor.init(socket);
 
   socket.on('teacher:state', (d) => {
     D = d;
@@ -92,6 +95,7 @@
     takimlar(d);
     liste($('yildizlar'), d.starAnswers.slice().reverse().map((s) => `⭐ ${s.name}: ${s.prompt} → “${s.text}”`));
     liste($('gunluk'), d.log.slice().reverse().map((l) => `${new Date(l.at).toLocaleTimeString('tr')} · ${l.text}`));
+    PanelRapor.ciz(d);
   }
 
   function istasyonlar(d) {
@@ -163,6 +167,10 @@
         ? '<span class="durum-nokta acik"></span> çevrimiçi'
         : '<span class="durum-nokta kapali"></span> çevrimdışı 🔴';
       tr.appendChild(durum);
+      const kod = el('td');
+      kod.appendChild(el('b', null, p.code || '—'));
+      kod.title = 'Kayıtlarda bu kod yazılır; isim yalnız bu panelde görünür.';
+      tr.appendChild(kod);
       tr.appendChild(el('td', null, p.name + (p.answered ? ' ✅' : '')));
       tr.appendChild(el('td', null, String(p.score)));
       tr.appendChild(el('td', null, `${p.correct}/${p.total}`));
@@ -184,6 +192,9 @@
       tr.appendChild(katman);
 
       const islem = el('td');
+      const rapor = el('button', 'btn btn-mavi btn-kucuk', '📄 rapor');
+      rapor.title = 'Öğrenci raporu: doğruluk, kategori dökümü, süre, karne';
+      rapor.addEventListener('click', () => PanelRapor.rapor(p.sid));
       const puan = el('button', 'btn btn-gri btn-kucuk', '± puan');
       puan.addEventListener('click', () => {
         const v = prompt(`${p.name} için puan düzeltmesi (örn. 20 veya -15):`, '0');
@@ -201,7 +212,7 @@
           gonder('kick', { sid: p.sid });
         }
       });
-      islem.append(puan, ad, at);
+      islem.append(rapor, puan, ad, at);
       tr.appendChild(islem);
       t.appendChild(tr);
     });

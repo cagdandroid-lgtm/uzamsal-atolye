@@ -3,6 +3,7 @@
 
 const content = require('./content');
 const scoring = require('./scoring');
+const measure = require('./measure');
 const S = require('./state');
 const V = require('./views');
 const { state } = S;
@@ -79,6 +80,8 @@ function endRound() {
       const holder = S.scoreHolder(p);
       holder.streak = 0;
       p.current.answered = true;
+      // Ölçme: cevaplanmayan görev "atlandi" olarak kaydedilir.
+      measure.logTask(p, { task: p.current.task, correct: false, timeout: true });
       p.lastResult = resultCard(p, { correct: false, points: 0, timeout: true });
     }
   }
@@ -138,6 +141,9 @@ function submit(p, payload) {
     holder.answered = true;
     if (correct) holder.correct = (holder.correct || 0) + 1;
   }
+
+  // Ölçme: standart 12 sütunluk olay satırı (puanlamadan bağımsız).
+  measure.logTask(p, { task, correct, elapsedMs: elapsed });
 
   p.lastResult = resultCard(p, { correct, points: a.points, accuracy, detail: a, elapsed });
   S.addLog(`${p.name}: ${correct ? 'doğru' : 'yanlış'} (+${a.points})`);
@@ -205,6 +211,7 @@ function bonusFor(p) {
     if (p.bonusDone.includes(tag)) continue;
     p.bonusDone.push(tag);
     p.bonusCurrent = { task: content.getTask(up, st, idx), tag };
+    p.bonusStartedAt = Date.now(); // ölçme: bonus görevin süresi de kaydedilir
     return content.publicTask(p.bonusCurrent.task);
   }
   return null;
@@ -214,6 +221,13 @@ function submitBonus(p, payload) {
   if (!p.bonusCurrent) return null;
   const { correct } = content.checkAnswer(p.bonusCurrent.task, payload);
   const holder = S.scoreHolder(p);
+  // Ölçme: tavansız yol görevleri de aynı şemayla kaydedilir; "zorluk"
+  // sütununda üst katman görünür, deneme sayacı kendiliğinden artar.
+  measure.logTask(p, {
+    task: p.bonusCurrent.task,
+    correct,
+    elapsedMs: p.bonusStartedAt ? Date.now() - p.bonusStartedAt : 0,
+  });
   let points = 0;
   if (correct) {
     points = scoring.bonusAward();
@@ -280,7 +294,8 @@ function resetAll() {
     Object.assign(p, {
       score: 0, streak: 0, bestStreak: 0, correct: 0, total: 0,
       fastestMs: null, current: null, lastResult: null, finalCard: null,
-      bonusDone: [], bonusCurrent: null, bonusCorrect: 0, rankPrev: null, badges: [],
+      bonusDone: [], bonusCurrent: null, bonusStartedAt: null, bonusCorrect: 0,
+      rankPrev: null, badges: [],
     });
     p.roundPoints = new Map();
   }
@@ -288,7 +303,9 @@ function resetAll() {
     Object.assign(t, { score: 0, streak: 0, bestStreak: 0, correct: 0, total: 0, answered: false });
     t.roundPoints = new Map();
   }
-  S.addLog('Oyun sıfırlandı');
+  // DİKKAT: ölçme kayıtları (state.measure.events) sıfırlanmaz — ders boyunca
+  // toplanan veri korunur, yalnız oyun durumu başa döner.
+  S.addLog('Oyun sıfırlandı (ölçüm kayıtları korundu)');
   emitAll();
 }
 

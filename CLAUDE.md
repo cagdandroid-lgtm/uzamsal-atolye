@@ -114,6 +114,15 @@ Aşağıdaki standartlara İSTİSNASIZ uy:
     hiçbir öğrenci ekranında yayınlanmaz.
   * Her öğrenci bir üstündekiyle puan farkını görür ("Öndeki oyuncuya
     35 puan!") — kovalamaca hissi verir, kimseyi aşağıya bakmaya zorlamaz.
+- Geri bildirim sözleri: Cevap sonrası kişisel sonuç ekranında duruma
+  özel, SICAK ve çeşitli Türkçe cümleler gösterilir; her durum için en
+  az 8 cümlelik havuzdan rastgele seçilir (üst üste aynı cümle gelmez).
+  Durumlar: doğru ("Harikasın! 🎉", "Tam isabet! 🎯"), hızlı doğru
+  ("Şimşek gibisin! ⚡"), seri devam ("🔥 3'te 3! Bu seri yanıyor!"),
+  seri bozuldu ("Seri bitti ama sen bitmedin! 💪"), yanlış ("Olsun,
+  sıradakini yakalarsın! 🌱", "İyi denemeydi, devam! 🚀"), sıra yükseldi
+  ("2 sıra birden! 📈"). Yanlış cevap cümleleri asla alaycı veya
+  utandırıcı olamaz; kısa, cesaretlendirici ve çocuk dostudur.
 - Final podyumu: oyun sonunda ilk 3 için sahneli kapanış (3-2-1 sırayla,
   konfeti + ses). Diğerleri kendi ekranında kişisel özetini görür: sırası,
   toplam puanı, en uzun serisi ve kazandığı rozetler.
@@ -149,6 +158,25 @@ Aşağıdaki standartlara İSTİSNASIZ uy:
 - Sıralama hiçbir görünümde zorluk katmanını ele vermez (Zorluk
   gizliliği bölümü geçerlidir).
 
+## CHC hizalaması (yeni projelerde ZORUNLU)
+- Her oyun, CHC (Cattell-Horn-Carroll) kuramının geniş yetenek
+  alanlarından BİR birincil ve en fazla İKİ ikincil alanı hedefler ve
+  bunu README'de gerekçesiyle beyan eder. Kullanılan kısaltmalar:
+  Gf (akıcı akıl yürütme) · Gv (görsel-uzamsal işleme) · Gq (nicel
+  bilgi/akıl yürütme) · Gsm (kısa süreli/çalışma belleği) · Gs (işlem
+  hızı) · Gc (kristalize/sözel bilgi) · Glr (uzun süreli bellekten
+  geri getirme).
+- data dosyalarındaki her görev/seviye "chc" alanıyla etiketlenir
+  (ör. "chc": ["Gf","Gs"]). CHC bilgisi panelde AÇIKTA DURMAZ; yalnız
+  "Etkinlik Bilgisi" modalinin CHC sekmesinde yer alır (aşağıdaki
+  Etkinlik bilgi modali bölümüne bak).
+- CHC etiketleri ÖĞRENCİ ekranında hiçbir yerde gösterilmez (zorluk
+  gizliliğiyle aynı ilke: pedagojik iskelet öğretmene görünür,
+  öğrenciye oyun görünür).
+- Tasarım dengesi: hız turları Gs'yi, not/hafıza öğeleri Gsm'yi,
+  açıklama isteyen yıldızlı görevler Gf derinliğini bilinçli hedefler;
+  oyunun eğlence öğeleri hedef alanların önüne geçmez.
+
 ## Üstün yetenekli farklılaştırması (M3'ten itibaren ZORUNLU)
 - Kişi bazlı seviye atama: Varsayılan, öğretmenin seçtiği grup
   seviyesidir; ancak öğretmen panelinde her öğrencinin satırından o
@@ -163,6 +191,63 @@ Aşağıdaki standartlara İSTİSNASIZ uy:
   isteyen bonus görevler bulunur ("Bu bulmacanın neden tek çözümü var?",
   "Stratejini bir cümleyle yaz"). Cevaplar öğretmen panelinde listelenir;
   puan yerine rozet kazandırır.
+
+## Ölçme ve veri standardı (TÜM OYUNLARDA ZORUNLU)
+- Olay kaydı: Her cevap/görev için sunucu, TÜM OYUNLARDA BİREBİR AYNI
+  şemayla kayıt tutar:
+  zaman (ISO), oyun, set_veya_paket, grup, ogrenci_kod, gorev_id,
+  kategori, chc, zorluk, sonuc (dogru/yanlis/atlandi), sure_sn,
+  deneme, ipucu_kullanildi. Sütun adları asla değiştirilemez —
+  oyunlar arası birleştirilebilirlik (ve akademik analiz) buna bağlıdır.
+- Takma ad (pseudonym): Kayıtlarda öğrencinin ADI değil KODU yazılır
+  (ör. E-07). İsim↔kod eşlemesi yalnız öğretmen panelinde tutulur ve
+  görünür; öğrenci ilk girişinde koduna otomatik bağlanır. CSV dışa
+  aktarımında öğretmen "isimli" (veli raporu için) veya "kodlu"
+  (araştırma için) seçer.
+- CSV dışa aktarım: Oturum sonunda tek tık; Render diski kalıcı
+  olmadığından veri bellekte tutulur ve ders bitiminde "raporu indir"
+  hatırlatması gösterilir. Dosya adı standardı:
+  <oyun>_<grup>_<tarih>.csv
+- Öğrenci Raporu görünümü: Panelde öğrenciye tıklanınca tek ekran:
+  genel doğruluk yüzdesi, KATEGORİ bazlı doğruluk dökümü, ortalama
+  süre, ulaşılan kademe/seri. "Yazdırılabilir rapor" düğmesi: A4, sade,
+  veli diline uygun başlıklarla tek sayfalık öğrenci karnesi üretir
+  (yazdır/PDF). Önceki oturum CSV'si içe aktarılırsa aynı ekranda
+  "geçen oturuma göre değişim" satırı görünür.
+- Toplu indirme: CSV her zaman oturumdaki TÜM öğrencileri tek dosyada
+  içerir. Ayrıca panelde "Tüm Karneleri İndir" düğmesi bulunur: sınıftaki
+  her öğrencinin karnesini, öğrenci başına bir A4 sayfa olacak biçimde
+  TEK yazdırılabilir belgede üretir (veli toplantısı öncesi tek tıkla
+  tüm evrak hazır olur).
+- Bu verilerin hiçbiri öğrenci ekranında görünmez; zorluk gizliliği
+  ve sıralama kuralları aynen sürer.
+
+## Etkinlik bilgi modali ve veli özeti (TÜM OYUNLARDA ZORUNLU)
+- Öğretmen panelinin sağ üst köşesinde göze batmayan bir "ℹ️ Etkinlik
+  Bilgisi" düğmesi bulunur; tıklanınca ÜÇ SEKMELİ bir modal açılır.
+  Günlük akışta hiçbir sekme kendiliğinden görünmez; bilgi yalnız
+  istenince gelir. Sekmeler:
+  * KAZANIMLAR: Bu etkinliğin hedeflediği 3-4 maddelik sade kazanım /
+    geliştirilen beceri listesi ("Örüntü kuralını keşfeder", "Eleme
+    yaparak çıkarımda bulunur" gibi). Kaynak: proje kökündeki
+    ETKINLIK_BILGI.json dosyasının "kazanimlar" alanı.
+  * CHC: Birincil ve ikincil CHC alanları, birer cümlelik gerekçeyle.
+    Kaynak: aynı dosyanın "chc" alanı.
+  * VELİ ÖZETİ: Veli toplantısında okunabilecek, eğitim jargonu
+    içermeyen 2-3 cümlelik sıcak bir anlatım: "Bu hafta çocuklarımızla
+    ... çalıştık; bu etkinlik ... becerisini geliştirir; evde ...
+    diye sorabilirsiniz." Yanında tek tıkla "Kopyala" düğmesi (WhatsApp
+    veli grubuna yapıştırmak için). Kaynak: aynı dosyanın "veli_ozeti"
+    alanı.
+- Her proje kökünde ETKINLIK_BILGI.json bulunur: { kazanimlar: [...],
+  chc: { birincil, ikincil, gerekce }, veli_ozeti: "..." }. Aynı içerik,
+  uygulama ÇALIŞTIRILMADAN okunabilsin diye ETKINLIK_BILGI.md adlı düz
+  bir dosyada da depoda durur (kazanımlar + CHC + veli özeti bir arada;
+  diskten veya GitHub'dan doğrudan açılıp okunur/yazdırılır).
+- Set tabanlı oyunlarda (KHLike gibi) bu bilgiler SET BAŞINA tutulur:
+  her set JSON'ına kazanimlar ve veli_ozeti alanları eklenir; modal,
+  seçili sete göre içerik gösterir.
+- Öğrenci ekranında bu modal ve içerikleri hiçbir biçimde görünmez.
 
 ## Zorluk gizliliği (TÜM OYUNLARDA ZORUNLU)
 - Zorluk seviyeleri öğrenci ekranında ASLA gösterilmez: "kolay/zor",
@@ -197,8 +282,13 @@ Aşağıdaki standartlara İSTİSNASIZ uy:
   * Giriş ekranı dahil önemli anlarda küçük, kısa animasyonlar: karşılama
     animasyonu, doğru cevapta kutlama (konfeti/yıldız), tur geçişlerinde
     yumuşak geçiş efekti, sıralama değişiminde hareket.
-  * Animasyonlar yalnız GERİ BİLDİRİM ve GEÇİŞ anlarında oynar; sürekli
-    dönen/zıplayan dekor yasağı geçerlidir (dikkat dağıtmasın).
+  * Giriş/lobi ekranında arka planda hafif bir ORTAM ANİMASYONU zorunludur:
+    canvas ile süzülen partiküller, yüzen tema öğeleri (yıldız, balon,
+    sembol vb.) — düşük yoğunluk, yavaş hareket, CPU dostu, temaya uygun.
+    Aynı ambiyans bekleme ve skor ekranlarında da kullanılabilir.
+  * SORU/OYUN ekranında ise arka plan animasyonu YOKTUR; oyun sırasında
+    animasyonlar yalnız GERİ BİLDİRİM ve GEÇİŞ anlarında oynar (dikkat
+    dağıtmasın). prefers-reduced-motion ayarına saygı gösterilir.
   * Kısa ve yumuşak ses efektleri: katılım "pop" sesi, doğru/yanlış
     tonları, tur başlama sesi. Web Audio API ile kod içinde üretilebilir
     veya küçük dosyalar kullanılabilir; ses varsayılan olarak AÇIK ama

@@ -6,21 +6,84 @@
    "id": "acinim",
    "name": "Açınım Avcısı",
    "emoji": "📦",
-   "desc": "Açınımı katla, küpü bul."
+   "desc": "Açınımı katla, küpü bul.",
+   "chc": [
+    "Gv",
+    "Gf"
+   ]
   },
   {
    "id": "dondur",
    "name": "Döndür Bakalım",
    "emoji": "🔄",
-   "desc": "Yapıya farklı yönlerden bak."
+   "desc": "Yapıya farklı yönlerden bak.",
+   "chc": [
+    "Gv",
+    "Gs"
+   ]
   },
   {
    "id": "kopyala",
    "name": "Kopyala",
    "emoji": "🧱",
-   "desc": "Hedef yapının aynısını inşa et."
+   "desc": "Hedef yapının aynısını inşa et.",
+   "chc": [
+    "Gv",
+    "Gsm"
+   ]
   }
  ],
+ "taskMeta": {
+  "net2cube": {
+   "chc": [
+    "Gv",
+    "Gf"
+   ],
+   "kategori": "Açınım → Küp"
+  },
+  "cube2net": {
+   "chc": [
+    "Gv",
+    "Gf"
+   ],
+   "kategori": "Küp → Açınım"
+  },
+  "validity": {
+   "chc": [
+    "Gv",
+    "Gf"
+   ],
+   "kategori": "Geçerli Açınım"
+  },
+  "view": {
+   "chc": [
+    "Gv",
+    "Gs"
+   ],
+   "kategori": "Görünüş Bulma"
+  },
+  "hidden": {
+   "chc": [
+    "Gv",
+    "Gq"
+   ],
+   "kategori": "Gizli Yüz Sayma"
+  },
+  "build": {
+   "chc": [
+    "Gv",
+    "Gsm"
+   ],
+   "kategori": "Yapı Kopyalama"
+  },
+  "star": {
+   "chc": [
+    "Gf",
+    "Gc"
+   ],
+   "kategori": "Derinlik Görevi"
+  }
+ },
  "ladder": {
   "e": "i",
   "i": "c",
@@ -184,7 +247,12 @@
        }
       ],
       "answer": 2,
-      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur."
+      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Açınım → Küp"
      },
      {
       "id": "acinim-e-2",
@@ -339,7 +407,12 @@
        }
       ],
       "answer": 1,
-      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur."
+      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Açınım → Küp"
      },
      {
       "id": "acinim-e-3",
@@ -494,7 +567,12 @@
        }
       ],
       "answer": 1,
-      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur."
+      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Açınım → Küp"
      },
      {
       "id": "acinim-e-4",
@@ -649,7 +727,12 @@
        }
       ],
       "answer": 1,
-      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur."
+      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Açınım → Küp"
      },
      {
       "id": "acinim-e-5",
@@ -804,7 +887,12 @@
        }
       ],
       "answer": 3,
-      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur."
+      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Açınım → Küp"
      },
      {
       "id": "acinim-e-6",
@@ -959,7 +1047,12 @@
        }
       ],
       "answer": 3,
-      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur."
+      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Açınım → Küp"
      },
      {
       "id": "acinim-e-7",
@@ -1114,7 +1207,12 @@
        }
       ],
       "answer": 3,
-      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur."
+      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Açınım → Küp"
      },
      {
       "id": "acinim-e-8",
@@ -1269,7 +1367,12 @@
        }
       ],
       "answer": 1,
-      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur."
+      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Açınım → Küp"
      },
      {
       "id": "acinim-e-9",
@@ -1559,7 +1662,12 @@
        }
       ],
       "answer": 1,
-      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur."
+      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Küp → Açınım"
      },
      {
       "id": "acinim-e-10",
@@ -1849,7 +1957,12 @@
        }
       ],
       "answer": 3,
-      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur."
+      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Küp → Açınım"
      },
      {
       "id": "acinim-e-11",
@@ -2139,7 +2252,12 @@
        }
       ],
       "answer": 1,
-      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur."
+      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Küp → Açınım"
      },
      {
       "id": "acinim-e-12",
@@ -2429,7 +2547,12 @@
        }
       ],
       "answer": 0,
-      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur."
+      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Küp → Açınım"
      }
     ],
     "dondur": [
@@ -2540,7 +2663,12 @@
        }
       ],
       "answer": 3,
-      "explain": "ÜSTTEN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "ÜSTTEN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-e-2",
@@ -2647,7 +2775,12 @@
        }
       ],
       "answer": 2,
-      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-e-3",
@@ -2751,7 +2884,12 @@
        }
       ],
       "answer": 3,
-      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-e-4",
@@ -2860,7 +2998,12 @@
        }
       ],
       "answer": 1,
-      "explain": "ÖNDEN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "ÖNDEN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-e-5",
@@ -2970,7 +3113,12 @@
        }
       ],
       "answer": 2,
-      "explain": "ÜSTTEN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "ÜSTTEN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-e-6",
@@ -3077,7 +3225,12 @@
        }
       ],
       "answer": 1,
-      "explain": "ÜSTTEN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "ÜSTTEN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-e-7",
@@ -3186,7 +3339,12 @@
        }
       ],
       "answer": 2,
-      "explain": "ÖNDEN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "ÖNDEN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-e-8",
@@ -3301,7 +3459,12 @@
        }
       ],
       "answer": 2,
-      "explain": "ÖNDEN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "ÖNDEN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-e-9",
@@ -3400,7 +3563,12 @@
        }
       ],
       "answer": 2,
-      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-e-10",
@@ -3512,7 +3680,12 @@
        }
       ],
       "answer": 0,
-      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-e-11",
@@ -3616,7 +3789,12 @@
        }
       ],
       "answer": 2,
-      "explain": "ÜSTTEN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "ÜSTTEN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-e-12",
@@ -3723,7 +3901,12 @@
        }
       ],
       "answer": 3,
-      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      }
     ],
     "kopyala": [
@@ -3777,7 +3960,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-e-2",
@@ -3829,7 +4017,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-e-3",
@@ -3881,7 +4074,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-e-4",
@@ -3933,7 +4131,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-e-5",
@@ -3985,7 +4188,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-e-6",
@@ -4037,7 +4245,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-e-7",
@@ -4089,7 +4302,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-e-8",
@@ -4141,7 +4359,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-e-9",
@@ -4193,7 +4416,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-e-10",
@@ -4245,7 +4473,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-e-11",
@@ -4297,7 +4530,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-e-12",
@@ -4349,7 +4587,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      }
     ]
    },
@@ -4357,12 +4600,22 @@
     {
      "id": "star-e-1",
      "station": "acinim",
-     "prompt": "Bir küpün karşılıklı yüzleri hiç yan yana gelir mi? Bir cümleyle anlat."
+     "prompt": "Bir küpün karşılıklı yüzleri hiç yan yana gelir mi? Bir cümleyle anlat.",
+     "chc": [
+      "Gf",
+      "Gc"
+     ],
+     "kategori": "Derinlik Görevi"
     },
     {
      "id": "star-e-2",
      "station": "kopyala",
-     "prompt": "Yapıyı kurarken hangi sırayı izledin? Kısaca yaz."
+     "prompt": "Yapıyı kurarken hangi sırayı izledin? Kısaca yaz.",
+     "chc": [
+      "Gf",
+      "Gc"
+     ],
+     "kategori": "Derinlik Görevi"
     }
    ]
   },
@@ -4523,7 +4776,12 @@
        }
       ],
       "answer": 1,
-      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur."
+      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Açınım → Küp"
      },
      {
       "id": "acinim-i-2",
@@ -4678,7 +4936,12 @@
        }
       ],
       "answer": 3,
-      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur."
+      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Açınım → Küp"
      },
      {
       "id": "acinim-i-3",
@@ -4833,7 +5096,12 @@
        }
       ],
       "answer": 3,
-      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur."
+      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Açınım → Küp"
      },
      {
       "id": "acinim-i-4",
@@ -4988,7 +5256,12 @@
        }
       ],
       "answer": 0,
-      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur."
+      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Açınım → Küp"
      },
      {
       "id": "acinim-i-5",
@@ -5143,7 +5416,12 @@
        }
       ],
       "answer": 3,
-      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur."
+      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Açınım → Küp"
      },
      {
       "id": "acinim-i-6",
@@ -5298,7 +5576,12 @@
        }
       ],
       "answer": 3,
-      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur."
+      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Açınım → Küp"
      },
      {
       "id": "acinim-i-7",
@@ -5588,7 +5871,12 @@
        }
       ],
       "answer": 1,
-      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur."
+      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Küp → Açınım"
      },
      {
       "id": "acinim-i-8",
@@ -5878,7 +6166,12 @@
        }
       ],
       "answer": 1,
-      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur."
+      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Küp → Açınım"
      },
      {
       "id": "acinim-i-9",
@@ -6168,7 +6461,12 @@
        }
       ],
       "answer": 3,
-      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur."
+      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Küp → Açınım"
      },
      {
       "id": "acinim-i-10",
@@ -6458,7 +6756,12 @@
        }
       ],
       "answer": 0,
-      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur."
+      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Küp → Açınım"
      },
      {
       "id": "acinim-i-11",
@@ -6748,7 +7051,12 @@
        }
       ],
       "answer": 0,
-      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur."
+      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Küp → Açınım"
      },
      {
       "id": "acinim-i-12",
@@ -7038,7 +7346,12 @@
        }
       ],
       "answer": 0,
-      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur."
+      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Küp → Açınım"
      }
     ],
     "dondur": [
@@ -7171,7 +7484,12 @@
        }
       ],
       "answer": 3,
-      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-i-2",
@@ -7298,7 +7616,12 @@
        }
       ],
       "answer": 0,
-      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-i-3",
@@ -7412,7 +7735,12 @@
        }
       ],
       "answer": 2,
-      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-i-4",
@@ -7535,7 +7863,12 @@
        }
       ],
       "answer": 2,
-      "explain": "ÖNDEN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "ÖNDEN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-i-5",
@@ -7666,7 +7999,12 @@
        }
       ],
       "answer": 1,
-      "explain": "ÖNDEN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "ÖNDEN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-i-6",
@@ -7798,7 +8136,12 @@
        }
       ],
       "answer": 3,
-      "explain": "ÖNDEN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "ÖNDEN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-i-7",
@@ -7925,7 +8268,12 @@
        }
       ],
       "answer": 1,
-      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-i-8",
@@ -8044,7 +8392,12 @@
        }
       ],
       "answer": 2,
-      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-i-9",
@@ -8164,7 +8517,12 @@
        }
       ],
       "answer": 0,
-      "explain": "ÜSTTEN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "ÜSTTEN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-i-10",
@@ -8289,7 +8647,12 @@
        }
       ],
       "answer": 3,
-      "explain": "ÜSTTEN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "ÜSTTEN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-i-11",
@@ -8416,7 +8779,12 @@
        }
       ],
       "answer": 1,
-      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-i-12",
@@ -8539,7 +8907,12 @@
        }
       ],
       "answer": 2,
-      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      }
     ],
     "kopyala": [
@@ -8598,7 +8971,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-i-2",
@@ -8655,7 +9033,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-i-3",
@@ -8712,7 +9095,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-i-4",
@@ -8769,7 +9157,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-i-5",
@@ -8826,7 +9219,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-i-6",
@@ -8883,7 +9281,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-i-7",
@@ -8940,7 +9343,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-i-8",
@@ -8997,7 +9405,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-i-9",
@@ -9054,7 +9467,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-i-10",
@@ -9111,7 +9529,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-i-11",
@@ -9168,7 +9591,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-i-12",
@@ -9225,7 +9653,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      }
     ]
    },
@@ -9233,17 +9666,32 @@
     {
      "id": "star-i-1",
      "station": "acinim",
-     "prompt": "Bir açınımda karşılıklı yüzleri nasıl bulursun? Yönteminî bir cümleyle yaz."
+     "prompt": "Bir açınımda karşılıklı yüzleri nasıl bulursun? Yönteminî bir cümleyle yaz.",
+     "chc": [
+      "Gf",
+      "Gc"
+     ],
+     "kategori": "Derinlik Görevi"
     },
     {
      "id": "star-i-2",
      "station": "dondur",
-     "prompt": "Üstten ve önden görünüş aynı olan bir yapı çizilebilir mi? Neden?"
+     "prompt": "Üstten ve önden görünüş aynı olan bir yapı çizilebilir mi? Neden?",
+     "chc": [
+      "Gf",
+      "Gc"
+     ],
+     "kategori": "Derinlik Görevi"
     },
     {
      "id": "star-i-3",
      "station": "kopyala",
-     "prompt": "Aynı üstten görünüşü veren iki farklı yapı olabilir mi? Açıkla."
+     "prompt": "Aynı üstten görünüşü veren iki farklı yapı olabilir mi? Açıkla.",
+     "chc": [
+      "Gf",
+      "Gc"
+     ],
+     "kategori": "Derinlik Görevi"
     }
    ]
   },
@@ -9404,7 +9852,12 @@
        }
       ],
       "answer": 3,
-      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur."
+      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Açınım → Küp"
      },
      {
       "id": "acinim-c-2",
@@ -9559,7 +10012,12 @@
        }
       ],
       "answer": 3,
-      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur."
+      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Açınım → Küp"
      },
      {
       "id": "acinim-c-3",
@@ -9714,7 +10172,12 @@
        }
       ],
       "answer": 2,
-      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur."
+      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Açınım → Küp"
      },
      {
       "id": "acinim-c-4",
@@ -9869,7 +10332,12 @@
        }
       ],
       "answer": 3,
-      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur."
+      "explain": "Açınım katlandığında bu üç yüz aynı köşede buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Açınım → Küp"
      },
      {
       "id": "acinim-c-5",
@@ -10159,7 +10627,12 @@
        }
       ],
       "answer": 1,
-      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur."
+      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Küp → Açınım"
      },
      {
       "id": "acinim-c-6",
@@ -10449,7 +10922,12 @@
        }
       ],
       "answer": 0,
-      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur."
+      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Küp → Açınım"
      },
      {
       "id": "acinim-c-7",
@@ -10739,7 +11217,12 @@
        }
       ],
       "answer": 2,
-      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur."
+      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Küp → Açınım"
      },
      {
       "id": "acinim-c-8",
@@ -11029,7 +11512,12 @@
        }
       ],
       "answer": 0,
-      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur."
+      "explain": "Yalnız bu açınım katlanınca üç yüz gösterilen gibi buluşur.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Küp → Açınım"
      },
      {
       "id": "acinim-c-9",
@@ -11302,7 +11790,12 @@
        }
       ],
       "answer": 3,
-      "explain": "Bu açınım katlandığında iki yüz aynı yere denk gelir, bir yüz de açıkta kalır."
+      "explain": "Bu açınım katlandığında iki yüz aynı yere denk gelir, bir yüz de açıkta kalır.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Geçerli Açınım"
      },
      {
       "id": "acinim-c-10",
@@ -11575,7 +12068,12 @@
        }
       ],
       "answer": 0,
-      "explain": "Bu açınım katlandığında iki yüz aynı yere denk gelir, bir yüz de açıkta kalır."
+      "explain": "Bu açınım katlandığında iki yüz aynı yere denk gelir, bir yüz de açıkta kalır.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Geçerli Açınım"
      },
      {
       "id": "acinim-c-11",
@@ -11848,7 +12346,12 @@
        }
       ],
       "answer": 1,
-      "explain": "Bu açınım katlandığında iki yüz aynı yere denk gelir, bir yüz de açıkta kalır."
+      "explain": "Bu açınım katlandığında iki yüz aynı yere denk gelir, bir yüz de açıkta kalır.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Geçerli Açınım"
      },
      {
       "id": "acinim-c-12",
@@ -12121,7 +12624,12 @@
        }
       ],
       "answer": 3,
-      "explain": "Bu açınım katlandığında iki yüz aynı yere denk gelir, bir yüz de açıkta kalır."
+      "explain": "Bu açınım katlandığında iki yüz aynı yere denk gelir, bir yüz de açıkta kalır.",
+      "chc": [
+       "Gv",
+       "Gf"
+      ],
+      "kategori": "Geçerli Açınım"
      }
     ],
     "dondur": [
@@ -12274,7 +12782,12 @@
        }
       ],
       "answer": 0,
-      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-c-2",
@@ -12426,7 +12939,12 @@
        }
       ],
       "answer": 3,
-      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-c-3",
@@ -12561,7 +13079,12 @@
        }
       ],
       "answer": 2,
-      "explain": "ÜSTTEN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "ÜSTTEN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-c-4",
@@ -12700,7 +13223,12 @@
        }
       ],
       "answer": 0,
-      "explain": "ÜSTTEN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "ÜSTTEN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-c-5",
@@ -12847,7 +13375,12 @@
        }
       ],
       "answer": 0,
-      "explain": "ÜSTTEN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "ÜSTTEN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-c-6",
@@ -12998,7 +13531,12 @@
        }
       ],
       "answer": 2,
-      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-c-7",
@@ -13142,7 +13680,12 @@
        }
       ],
       "answer": 2,
-      "explain": "ÜSTTEN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "ÜSTTEN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-c-8",
@@ -13289,7 +13832,12 @@
        }
       ],
       "answer": 1,
-      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür."
+      "explain": "SAĞDAN bakınca üst üste gelen küpler tek kare gibi görünür.",
+      "chc": [
+       "Gv",
+       "Gs"
+      ],
+      "kategori": "Görünüş Bulma"
      },
      {
       "id": "dondur-c-9",
@@ -13373,7 +13921,12 @@
        }
       ],
       "answer": 3,
-      "explain": "Temas eden her küp çifti 2 yüz gizler; bu yapıda toplam 20 yüz görünmez."
+      "explain": "Temas eden her küp çifti 2 yüz gizler; bu yapıda toplam 20 yüz görünmez.",
+      "chc": [
+       "Gv",
+       "Gq"
+      ],
+      "kategori": "Gizli Yüz Sayma"
      },
      {
       "id": "dondur-c-10",
@@ -13457,7 +14010,12 @@
        }
       ],
       "answer": 0,
-      "explain": "Temas eden her küp çifti 2 yüz gizler; bu yapıda toplam 20 yüz görünmez."
+      "explain": "Temas eden her küp çifti 2 yüz gizler; bu yapıda toplam 20 yüz görünmez.",
+      "chc": [
+       "Gv",
+       "Gq"
+      ],
+      "kategori": "Gizli Yüz Sayma"
      },
      {
       "id": "dondur-c-11",
@@ -13541,7 +14099,12 @@
        }
       ],
       "answer": 1,
-      "explain": "Temas eden her küp çifti 2 yüz gizler; bu yapıda toplam 16 yüz görünmez."
+      "explain": "Temas eden her küp çifti 2 yüz gizler; bu yapıda toplam 16 yüz görünmez.",
+      "chc": [
+       "Gv",
+       "Gq"
+      ],
+      "kategori": "Gizli Yüz Sayma"
      },
      {
       "id": "dondur-c-12",
@@ -13625,7 +14188,12 @@
        }
       ],
       "answer": 0,
-      "explain": "Temas eden her küp çifti 2 yüz gizler; bu yapıda toplam 22 yüz görünmez."
+      "explain": "Temas eden her küp çifti 2 yüz gizler; bu yapıda toplam 22 yüz görünmez.",
+      "chc": [
+       "Gv",
+       "Gq"
+      ],
+      "kategori": "Gizli Yüz Sayma"
      }
     ],
     "kopyala": [
@@ -13694,7 +14262,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-c-2",
@@ -13761,7 +14334,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-c-3",
@@ -13828,7 +14406,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-c-4",
@@ -13895,7 +14478,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-c-5",
@@ -13962,7 +14550,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-c-6",
@@ -14029,7 +14622,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-c-7",
@@ -14096,7 +14694,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-c-8",
@@ -14163,7 +14766,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-c-9",
@@ -14230,7 +14838,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-c-10",
@@ -14297,7 +14910,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-c-11",
@@ -14364,7 +14982,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      },
      {
       "id": "kopyala-c-12",
@@ -14431,7 +15054,12 @@
        ]
       ],
       "answer": null,
-      "explain": "Hedefin her küpü doğru yerde olmalı."
+      "explain": "Hedefin her küpü doğru yerde olmalı.",
+      "chc": [
+       "Gv",
+       "Gsm"
+      ],
+      "kategori": "Yapı Kopyalama"
      }
     ]
    },
@@ -14439,22 +15067,42 @@
     {
      "id": "star-c-1",
      "station": "acinim",
-     "prompt": "Neden tam olarak 11 farklı küp açınımı var? Nasıl emin olabiliriz?"
+     "prompt": "Neden tam olarak 11 farklı küp açınımı var? Nasıl emin olabiliriz?",
+     "chc": [
+      "Gf",
+      "Gc"
+     ],
+     "kategori": "Derinlik Görevi"
     },
     {
      "id": "star-c-2",
      "station": "acinim",
-     "prompt": "Bir açınımın küp oluşturmadığını katlamadan nasıl anlarsın?"
+     "prompt": "Bir açınımın küp oluşturmadığını katlamadan nasıl anlarsın?",
+     "chc": [
+      "Gf",
+      "Gc"
+     ],
+     "kategori": "Derinlik Görevi"
     },
     {
      "id": "star-c-3",
      "station": "dondur",
-     "prompt": "n küplü bir yapıda görünen yüz sayısının formülünü yaz ve gerekçelendir."
+     "prompt": "n küplü bir yapıda görünen yüz sayısının formülünü yaz ve gerekçelendir.",
+     "chc": [
+      "Gf",
+      "Gc"
+     ],
+     "kategori": "Derinlik Görevi"
     },
     {
      "id": "star-c-4",
      "station": "kopyala",
-     "prompt": "Üç görünüşü (üst-ön-sağ) verilen bir yapı her zaman tek midir? Stratejini yaz."
+     "prompt": "Üç görünüşü (üst-ön-sağ) verilen bir yapı her zaman tek midir? Stratejini yaz.",
+     "chc": [
+      "Gf",
+      "Gc"
+     ],
+     "kategori": "Derinlik Görevi"
     }
    ]
   }

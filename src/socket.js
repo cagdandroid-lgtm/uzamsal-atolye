@@ -3,6 +3,7 @@
 
 const crypto = require('crypto');
 const content = require('./content');
+const measure = require('./measure');
 const S = require('./state');
 const rounds = require('./rounds');
 const reveal = require('./reveal');
@@ -44,7 +45,9 @@ function wireStudent(io, socket) {
       sid = crypto.randomBytes(12).toString('hex');
       player = S.newPlayer(sid, name);
       state.players.set(sid, player);
-      S.addLog(`${name} katıldı`);
+      // Ölçme: öğrenci ilk girişinde takma adına (E-07) bağlanır.
+      S.assignCode(player);
+      S.addLog(`${name} katıldı · kod ${player.code}`);
       io.to('teacher').emit('teacher:sound', 'join');
     } else {
       sid = player.sid;
@@ -52,6 +55,8 @@ function wireStudent(io, socket) {
         io.to(player.socketId).emit('student:kicked', 'Aynı isimle başka bir cihazdan girildi.');
       }
       if (!state.game.nameLock) player.name = name;
+      S.assignCode(player);
+      S.touchRoster(player);
       S.addLog(`${player.name} geri döndü`);
     }
     player.online = true;
@@ -229,6 +234,7 @@ function wireTeacher(io, socket) {
     if (!p || name.length < 2) return;
     S.addLog(`${p.name} → ${name} (öğretmen değiştirdi)`);
     p.name = name;
+    S.touchRoster(p); // kod aynı kalır, eşleme tablosundaki isim güncellenir
     push();
   });
 
@@ -290,6 +296,30 @@ function wireTeacher(io, socket) {
   });
 
   on('finish', () => require('./reveal').finish(io));
+
+  // --------------------------------------------------------------- ölçme
+  /** Öğrenci Raporu ekranı — panelde bir öğrenciye tıklanınca istenir. */
+  socket.on('teacher:report', (d, ack) => {
+    const p = state.players.get(text(d && d.sid, 40));
+    ack && ack(p ? measure.report(p) : null);
+  });
+
+  /** Önceki oturumun CSV'si içe aktarılır → raporda "değişim" satırı belirir. */
+  socket.on('teacher:importPrev', (d, ack) => {
+    const body = String((d && d.csv) || '');
+    if (body.length < 20) return ack && ack({ error: 'Dosya boş görünüyor.' });
+    if (body.length > 4e6) return ack && ack({ error: 'Dosya çok büyük (en fazla ~4 MB).' });
+    const r = measure.importPrevious(body);
+    push();
+    ack && ack(r);
+  });
+
+  /** İçe aktarılan önceki oturum temizlenir. */
+  socket.on('teacher:clearPrev', () => {
+    state.measure.previous = null;
+    S.addLog('Önceki oturum karşılaştırması kaldırıldı');
+    push();
+  });
 }
 
 function joinTeamRooms(io) {
