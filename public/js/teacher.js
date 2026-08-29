@@ -14,7 +14,11 @@
   };
 
   // ------------------------------------------------------------- kumandalar
-  $('grup').addEventListener('change', (e) => gonder('group', { group: e.target.value }));
+  $('lobiKapat').addEventListener('click', () => {
+    if (confirm('İsim kartları gizlenecek; bekleyen ekranlar bekleme durumuna döner. Onaylıyor musun?')) {
+      gonder('lobbyClose');
+    }
+  });
   $('devam').addEventListener('click', () => gonder('pause', { value: false }));
   $('duraklat').addEventListener('click', () => gonder('pause', { value: true }));
   $('sonraki').addEventListener('click', () => gonder('next'));
@@ -53,8 +57,9 @@
     else if (e.key === 'Escape') gonder('reveal', { action: 'close' });
   });
 
-  // Ölçme ve raporlar bölümü ayrı modülde (bkz. teacher-rapor.js).
+  // Ölçme/rapor ve öğrenci listesi bölümleri ayrı modüllerde.
   PanelRapor.init(socket);
+  PanelListe.init(socket);
 
   socket.on('teacher:state', (d) => {
     D = d;
@@ -65,15 +70,7 @@
   // ------------------------------------------------------------------ çizim
   function ciz(d) {
     const g = d.game;
-    if ($('grup').options.length !== d.groups.length) {
-      $('grup').innerHTML = '';
-      d.groups.forEach((x) => {
-        const o = el('option', null, 'Grup ' + x);
-        o.value = x;
-        $('grup').appendChild(o);
-      });
-    }
-    $('grup').value = g.group;
+    gruplar(d);
     $('kilit').checked = !!g.locked;
     $('isimKilit').checked = !!g.nameLock;
     $('gizle').checked = !!g.hideRanking;
@@ -86,16 +83,87 @@
       : g.phase === 'between' ? '⏱ Sonuç sahnesi'
       : '🏁 Final';
     $('durumRozet').textContent = durum;
+    // Sayaçlar YALNIZ aktif grubun oyuncularını sayar (tek grup oturumu).
     $('sayimRozet').textContent = `👥 ${d.players.filter((p) => p.online).length}/${d.players.length}`;
+    $('lobiRozet').textContent = `🚪 ${d.lobiSayisi || 0} bekleyen`;
+    $('lobiRozet').title = 'Adını henüz seçmemiş açık öğrenci ekranı';
 
     istasyonlar(d);
     siralama(d);
     skorTablosu(d);
     ogrenciler(d);
+    farkliGrup(d);
     takimlar(d);
     liste($('yildizlar'), d.starAnswers.slice().reverse().map((s) => `⭐ ${s.name}: ${s.prompt} → “${s.text}”`));
     liste($('gunluk'), d.log.slice().reverse().map((l) => `${new Date(l.at).toLocaleTimeString('tr')} · ${l.text}`));
     PanelRapor.ciz(d);
+    PanelListe.ciz(d);
+    ozetler(d, durum);
+  }
+
+  /* Grup/set seçimi: seçim yapılana kadar öğrenci ekranları bekleme modunda. */
+  function gruplar(d) {
+    const k = $('grupKumanda');
+    k.innerHTML = '';
+    d.groups.forEach((x) => {
+      const aktif = d.game.groupChosen && d.game.group === x;
+      const b = el('button', 'btn ' + (aktif ? 'btn-yesil' : 'btn-gri'),
+        `${aktif ? '✅ ' : ''}Grup ${x}${aktif ? ' (yayında)' : ''}`);
+      b.addEventListener('click', () => {
+        if (d.game.groupChosen && d.game.group !== x &&
+            !confirm(`Set "${x}" grubuna geçirilecek.\nSahnedeki farklı gruptaki oyuncular sahne dışı kalır. Onaylıyor musun?`)) return;
+        gonder('group', { group: x });
+      });
+      k.appendChild(b);
+    });
+    const rozet = $('lobiDurum');
+    rozet.textContent = d.game.groupChosen
+      ? `📣 Grup ${d.game.group} kartları yayında`
+      : '⏳ Kartlar gizli — öğrenciler bekleme ekranında';
+    $('lobiKapat').hidden = !d.game.groupChosen;
+  }
+
+  /** Bölüm başlıklarındaki tek satırlık özetler (kapalıyken de bilgi verir). */
+  function ozetler(d, durum) {
+    const g = d.game;
+    $('ozetAkis').textContent = (g.groupChosen ? `grup ${g.group}` : 'set seçilmedi') +
+      ' · ' + durum.replace(/^[^ ]+ /, '');
+    $('ozetDurum').textContent = `${d.players.length} oyuncu` +
+      (d.farkliGrup.length ? ` · ⚠ ${d.farkliGrup.length} farklı grup` : '');
+    $('ozetSirala').textContent = d.reveal ? 'açık' : (g.hideRanking ? 'gizli 🙈' : 'kapalı');
+    $('ozetTakim').textContent = g.teamMode ? `${d.teams.length} takım` : 'kapalı';
+    $('ozetOlcme').textContent = `${d.measure.olay} kayıt` +
+      (d.measure.hatirlat ? ' · 📥 indir!' : '');
+    $('ozetAyar').textContent = [
+      g.locked ? '🔒 kilitli' : '', g.hideRanking ? '🙈 sıralama gizli' : '',
+    ].filter(Boolean).join(' · ') || 'varsayılan';
+
+    // Ders bitince raporlar bölümü kendiliğinden açılır (hatırlatma görünsün).
+    if (d.measure.hatirlat) $('bolumOlcme').open = true;
+  }
+
+  /** Farklı gruptan girenler: sahne dışı, ayrı listede. */
+  function farkliGrup(d) {
+    const kutu = $('farkliGrupKutu');
+    const t = $('farkliGrup');
+    kutu.hidden = !d.farkliGrup.length;
+    t.innerHTML = '';
+    d.farkliGrup.forEach((p) => {
+      const tr = el('tr');
+      tr.appendChild(el('td', null, (p.online ? '🟢' : '🔴') + ' ⚠'));
+      tr.appendChild(el('td', null, p.code));
+      tr.appendChild(el('td', null, `${p.name} · grup ${p.grup}`));
+      const islem = el('td');
+      const tasi = el('button', 'btn btn-mavi btn-kucuk', '➡ aktif gruba taşı');
+      tasi.addEventListener('click', () => gonder('moveToActive', { sid: p.sid }));
+      const cikar = el('button', 'btn btn-kirmizi btn-kucuk', '⛔ çıkar');
+      cikar.addEventListener('click', () => {
+        if (confirm(`${p.name} oyundan çıkarılsın mı?`)) gonder('kick', { sid: p.sid });
+      });
+      islem.append(tasi, cikar);
+      tr.appendChild(islem);
+      t.appendChild(tr);
+    });
   }
 
   function istasyonlar(d) {
@@ -163,9 +231,11 @@
     d.players.forEach((p) => {
       const tr = el('tr');
       const durum = el('td');
+      // Bilgi renkle DEĞİL, nokta + metinle verilir (tek bir gösterge yeter).
       durum.innerHTML = p.online
         ? '<span class="durum-nokta acik"></span> çevrimiçi'
-        : '<span class="durum-nokta kapali"></span> çevrimdışı 🔴';
+        : '<span class="durum-nokta kapali"></span> çevrimdışı';
+      if (p.misafir) durum.append(' 🎫');
       tr.appendChild(durum);
       const kod = el('td');
       kod.appendChild(el('b', null, p.code || '—'));

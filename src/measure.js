@@ -36,8 +36,12 @@ const COLUMNS = Object.freeze([
   'zaman', 'oyun', 'set_veya_paket', 'grup', 'ogrenci_kod', 'gorev_id',
   'kategori', 'chc', 'zorluk', 'sonuc', 'sure_sn', 'deneme', 'ipucu_kullanildi',
 ]);
-/** İsimli dışa aktarımda standart sütunların ARDINA eklenen tek alan. */
+/*
+ * İsimli dışa aktarımda standart sütunların ARDINA eklenen alanlar.
+ * Standart 12 sütunun adı ve sırası hiç değişmez; yalnız sona eklenir.
+ */
 const NAME_COLUMN = 'ogrenci_ad';
+const GUEST_COLUMN = 'misafir';
 
 const SONUC = { dogru: 'dogru', yanlis: 'yanlis', atlandi: 'atlandi' };
 
@@ -83,15 +87,22 @@ const cell = (v) => {
 
 /**
  * Oturumdaki TÜM öğrencilerin olay kayıtlarını tek CSV'de üretir.
- * @param {'kodlu'|'isimli'} mode  kodlu = araştırma · isimli = veli raporu
+ *
+ *   kodlu  (araştırma) : tam olarak standart 12 sütun. MİSAFİR satırları
+ *                        DIŞARIDA bırakılır — misafir araştırma setine
+ *                        dahil edilmez.
+ *   isimli (veli)      : aynı 12 sütun + `ogrenci_ad` + `misafir` (1/0);
+ *                        misafirler de dosyada, işaretli olarak yer alır.
  */
 function csv(mode) {
   const isimli = mode === 'isimli';
-  const cols = isimli ? [...COLUMNS, NAME_COLUMN] : COLUMNS;
+  const cols = isimli ? [...COLUMNS, NAME_COLUMN, GUEST_COLUMN] : COLUMNS;
   const lines = [cols.join(',')];
   for (const row of state.measure.events) {
+    const misafir = S.isGuest(row.ogrenci_kod);
+    if (misafir && !isimli) continue; // araştırma setine girmez
     const out = COLUMNS.map((c) => cell(row[c]));
-    if (isimli) out.push(cell(S.nameOfCode(row.ogrenci_kod)));
+    if (isimli) out.push(cell(S.nameOfCode(row.ogrenci_kod)), misafir ? 1 : 0);
     lines.push(out.join(','));
   }
   // BOM: Excel'in Türkçe karakterleri doğru açması için.
@@ -232,6 +243,7 @@ function report(player) {
     sid: player.sid,
     kod: code,
     ad: player.name,
+    misafir: !!player.misafir,
     online: !!player.online,
     grup: state.game.group,
     kademe: S.tierOf(player),
@@ -268,14 +280,17 @@ function roster() {
   return [...state.roster.values()].map((r) => ({
     kod: r.code,
     ad: r.name,
+    misafir: !!r.misafir,
     aktif: state.players.has(r.sid),
   }));
 }
 
 function summary() {
+  const misafir = [...state.roster.values()].filter((r) => r.misafir).length;
   return {
     olay: state.measure.events.length,
     ogrenci: state.roster.size,
+    misafir,
     indirildi: state.measure.exportedAt,
     hatirlat: state.measure.dirty && state.measure.events.length > 0 && state.game.phase === 'final',
     oncekiOturum: state.measure.previous
@@ -292,7 +307,7 @@ function markExported(mode) {
 }
 
 module.exports = {
-  OYUN, COLUMNS, NAME_COLUMN, SONUC,
+  OYUN, COLUMNS, NAME_COLUMN, GUEST_COLUMN, SONUC,
   logTask, csv, fileName, parseCsv, importPrevious, previousFor,
   report, allReports, roster, summary, markExported,
 };

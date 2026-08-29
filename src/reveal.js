@@ -55,7 +55,7 @@ function send({ scope, nameMode }) {
   r.payloads = new Map();
 
   const lb = S.leaderboard();
-  for (const p of state.players.values()) {
+  for (const p of S.stagePlayers()) {
     const id = S.idOf(p);
     const idx = lb.findIndex((e) => e.id === id);
     const above = idx > 0 ? lb[idx - 1] : null;
@@ -87,7 +87,7 @@ function send({ scope, nameMode }) {
 function nameFor(entry, meId, r) {
   if (entry.id === meId) return entry.name; // kendi satırı daima isimli
   if (r.nameMode === 'hidden') return null; // anonim: yalnız sıra + puan
-  const owner = [...state.players.values()].find((p) => S.idOf(p) === entry.id);
+  const owner = S.stagePlayers().find((p) => S.idOf(p) === entry.id);
   const masked = owner ? r.optOut.has(owner.sid) : false;
   return masked ? '🎭' : entry.name;
 }
@@ -105,7 +105,7 @@ function stopTimer() {
 
 // ------------------------------------------------------------------ rozetler
 function computeBadges() {
-  const players = [...state.players.values()];
+  const players = S.stagePlayers(); // rozetler yalnız aktif grup içinde yarışır
   const best = (list, pick, better) =>
     list.reduce((a, b) => (a === null || better(pick(b), pick(a)) ? b : a), null);
   const gt = (x, y) => x > y;
@@ -151,7 +151,7 @@ function finish(io) {
   const lb = S.leaderboard();
   g.phase = 'final';
   g.roundOpen = false;
-  for (const p of state.players.values()) {
+  for (const p of S.stagePlayers()) {
     const id = S.idOf(p);
     const idx = lb.findIndex((e) => e.id === id);
     const holder = S.scoreHolder(p);

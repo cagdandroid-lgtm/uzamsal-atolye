@@ -14,7 +14,9 @@ npm install
 npm start            # http://localhost:3000
 ```
 
-* Öğrenci: `/` → adını yaz, katıl. **Oda kodu yok**; herkes tek sınıf odasına girer.
+* Öğrenci: `/` → **isim yazmaz, grup seçmez**. Öğretmen paneldeki seti seçince
+  ekranda o grubun isim kartları belirir; öğrenci kendi adına dokunup girer
+  (bkz. [Sınıf oturumu modeli](#sınıf-oturumu-modeli)). **Oda kodu yok.**
   Sınıftaki ve uzaktan (Zoom/Jitsi) katılan öğrenciler aynı bağlantıyı kullanır,
   oyun ikisi arasında hiçbir ayrım yapmaz.
 * Öğretmen: `/teacher` → şifre.
@@ -44,9 +46,78 @@ node tools/smoke-test.js 3000   # sunucu açıkken uçtan uca duman testi (12 ö
 
 ---
 
+## Sınıf oturumu modeli
+
+Öğrenci giriş ekranında **isim yazmaz ve grup seçmez**. Oturumun grubu, öğretmenin
+panelden seçtiği sete göre belirlenir; kimlik daima kalıcı listeden gelir.
+
+| Aşama | Öğrenci ekranı |
+|---|---|
+| Öğretmen henüz set seçmedi | 🧊 Ortam animasyonlu (süzülen küpler), **sayaçsız** bekleme ekranı: “Öğretmenini bekle” |
+| Öğretmen grubu seçti | Aynı bağlantıdan, **yenileme gerekmeden** o grubun isim kartlarına döner |
+| Öğrenci adına dokundu | Oyuna girer; kartı soluklaşır ve **“🎮 oyunda”** rozeti alır |
+
+* İsim kartları **büyük dokunma hedefleridir**: baş harfli avatar balonu (koddan
+  türeyen sabit renk) + isim + durum rozeti. Alınmış kart soluk *ve* kesik
+  çerçevelidir *ve* rozet metni taşır — bilgi yalnız renk/solukluk ile verilmez.
+* Sunucudan giden pakette **yalnız aktif grubun aktif öğrencileri** vardır. Başka
+  grupların isimleri ya da sayısı hiçbir aşamada öğrenci ekranına ulaşmaz; grup
+  kodu bile gönderilmez (yalnız görsel tema gider).
+* Sunucu istemciye güvenmez: gelen kod, **aktif grubun aktif öğrencisi** değilse
+  reddedilir. Alınmış bir karta başkası giremez.
+* Öğretmen panelden **🔓 serbest bırak** diyerek kartı yeniden seçilebilir yapar
+  (yanlış isme dokunulduğunda).
+* Kopan bağlantı: tarayıcıdaki oturum kimliğiyle **sessizce** kaldığı yerden
+  devam eder — öğrenci hiçbir şeye yeniden dokunmaz.
+* Panelde **🚪 N bekleyen** rozeti, adını henüz seçmemiş açık ekran sayısını gösterir.
+
+> **Karma oturum** (öğrencinin girişte grup seçtiği isteğe bağlı akış) bu oyunda
+> uygulanmadı: Uzamsal Atölye tek gruplu sınıf oturumu için tasarlandı.
+
+### Tek grup oturumu
+
+Bir oyun oturumu **tek gruba** aittir. Sahne, lobi ve tüm sayaçlar (“X oyuncu”)
+yalnız aktif grubun oyuncularını sayar. Öğretmen oturum ortasında grubu
+değiştirirse, eski gruptaki oyuncular sahne dışında kalır:
+
+* Görev almazlar, skor tablosuna ve sayaçlara girmezler; ekranlarında
+  “Şu an başka bir grup oynuyor” mesajı belirir.
+* Panelde **⚠ Farklı gruptan girenler** başlığı altında ayrı listelenir;
+  öğretmen **➡ aktif gruba taşı** ya da **⛔ çıkar** diyebilir.
+* Grup değişince takım modu kapatılır ve takımlar dağıtılır (bir oturum tek
+  gruba ait olduğu için eski grubun takımları sahnede kalmaz).
+
+### Öğrenci listesi ve misafir
+
+Kimlik kaynağı `data/ogrenciler.json`'dur — **tüm UYCEP Logic oyunlarında aynı
+dosya**. Kodlar dönem boyunca sabittir; öğrenci her hafta her oyunda aynı kodu alır.
+
+```jsonc
+{
+  "_aciklama": "…",
+  "guncelleme": "2026-08-29",
+  "ogrenciler": [
+    { "kod": "E-01", "isim": "Eylül", "grup": "e", "aktif": true }
+  ]
+}
+```
+
+* **Misafir**: Panelden anlık eklenir, `M-01`, `M-02`… kodunu alır ve o oturumluk
+  isim kartları arasında görünür. Misafir **indirilen listeye yazılmaz** ve
+  **araştırma (kodlu) CSV'sine dahil edilmez**; isimli CSV'de `misafir` sütunuyla
+  işaretli olarak durur.
+* **Pasifleştirme**: Ayrılan öğrenci silinmez, `aktif:false` yapılır — kaydı ve
+  kodu korunur, yalnız giriş kartlarında görünmez.
+* Panel değişiklikleri **o oturumda anında** geçerlidir ama diske yazılmaz
+  (Render diski kalıcı değildir). Kalıcılık için **⬇ Listeyi İndir** →
+  `/teacher/ogrenciler.json` → depodaki dosyanın üzerine koy → push.
+
+---
+
 ## Oyun akışı
 
-1. **Hazırlık** — Öğretmen grubu seçer (`e` / `i` / `c`), öğrenciler katılır.
+1. **Hazırlık** — Öğretmen grubu seçer (`e` / `i` / `c`), öğrenciler kendi
+   isim kartlarına dokunarak katılır.
 2. **Atölye turu** — Öğretmen istasyonları sırayla açar. Her istasyonda **12 görev**
    vardır; puanlar istasyonlar arasında toplanarak devam eder.
 3. **Her görevden sonra** kısa sonuç sahnesi: kişisel sonuç (animasyonlu puan
@@ -111,8 +182,9 @@ akıcılık 60fps'te kalır.
   Öğrenciye tarayıcıda bir oturum kimliği verilir, kopan bağlantı otomatik
   yeniden bağlanır. Kopan öğrenci **çevrimdışı 🔴** işaretlenir ama listeden ve
   sıralamadan silinmez; dönünce puanı, turu ve sırası kaldığı yerden devam eder.
-* **Katılımcı yönetimi** — Öğrenci atma (kısa süre aynı isimle giremez), isim
-  değiştirme, 🏷 isim kilidi, 🔒 girişleri kilitleme.
+* **Katılımcı yönetimi** — Öğrenci atma (kısa süre aynı **kodla** giremez), isim
+  değiştirme, 🔓 isim kartını serbest bırakma, 🏷 isim kilidi, 🔒 girişleri
+  kilitleme, 🙈 isim kartlarını gizleme.
 * **Duraklat** — Tüm öğrenci ekranları "⏸ Öğretmeninizi dinleyin" durumuna geçer,
   süreler donar.
 * Oyuncu sayısında **üst sınır yoktur**; test 12 eşzamanlı bağlantıyla yapılır.
@@ -226,12 +298,11 @@ listelenir.
 
 ### Takma ad (kod)
 
-* Öğrenci ilk girişinde koduna otomatik bağlanır: **grup harfi + sıra numarası**
-  (`E-01`, `E-02`, …). Kod oturum boyunca değişmez; öğretmen ismi değiştirse de
-  kod aynı kalır, öğrenci atılsa bile eşleme tabloda kalır (kayıttaki kod hep
-  bir isme çözülebilsin diye).
-* Harf, öğrencinin **katıldığı andaki** grup harfidir — bu yüzden grubu
-  öğrenciler girmeden önce seçmek en temizidir.
+* Kod **üretilmez**: kalıcı ana listeden (`data/ogrenciler.json`) gelir. Öğrenci
+  isim kartına dokunduğu an o koda bağlanır ve her hafta her oyunda aynı kodu alır.
+* Öğretmen ismi değiştirse de kod aynı kalır; öğrenci atılsa bile eşleme tabloda
+  kalır (kayıttaki kod hep bir isme çözülebilsin diye).
+* Misafirler `M-01`, `M-02`… kodunu alır (bkz. [Öğrenci listesi ve misafir](#öğrenci-listesi-ve-misafir)).
 * İsim ↔ kod eşlemesi **yalnız öğretmen panelinde** yaşar (Öğrenciler
   tablosundaki `Kod` sütunu). Öğrenci istemcisine giden hiçbir pakette kod,
   eşleme tablosu veya olay kaydı bulunmaz.
@@ -241,10 +312,14 @@ listelenir.
 Panelde **📈 Ölçme ve raporlar** kartından tek tık. CSV her zaman oturumdaki
 **TÜM öğrencileri tek dosyada** içerir.
 
-| Mod | İçerik | Kullanım |
-|---|---|---|
-| **Kodlu** | tam olarak standart 12 sütun | araştırma / birleştirme |
-| **İsimli** | aynı 12 sütun + sonda `ogrenci_ad` | veli raporu |
+| Mod | İçerik | Misafir | Kullanım |
+|---|---|---|---|
+| **Kodlu** | tam olarak standart 12 sütun | **dışarıda** | araştırma / birleştirme |
+| **İsimli** | aynı 12 sütun + sonda `ogrenci_ad`, `misafir` | işaretli olarak **içeride** | veli raporu |
+
+Misafir kaydı standardın “CSV'de misafir işaretiyle tutulur **ve araştırma setine
+dahil edilmez**” kuralını böyle karşılar: isimli dosyada `misafir=1` sütunuyla
+durur, araştırma dosyasına hiç girmez.
 
 İsimli mod standart sütunları **değiştirmez**, sonuna bir sütun **ekler** —
 böylece dosya hem veli için okunur kalır hem de araştırma tarafında şema
@@ -298,6 +373,26 @@ ister (`/teacher/rapor.csv`, `/teacher/karne`, `/teacher/karneler` → çerezsiz
 
 ---
 
+## Öğretmen paneli düzeni
+
+Panel açılır-kapanır (akordeon) bölümlerden oluşur; üstü hep sade kalır.
+Bölüm başlıkları kapalıyken de tek satırlık özet gösterir.
+
+| Bölüm | Varsayılan | İçerik |
+|---|---|---|
+| 🎛 **Oyun akışı** | **AÇIK** | Set/grup seçimi, istasyon açma, başlat/duraklat/ilerlet, iptal/sıfırla |
+| 📡 **Canlı durum** | **AÇIK** | Skor tablosu, sahnedeki öğrenciler, ⚠ farklı gruptan girenler |
+| 📊 Sıralama sahnesi | kapalı | Üç aşamalı sıralama gösterimi |
+| 🤝 Takım modu | kapalı | Takım kurma, karıştırma, taşıma |
+| 📈 Raporlar ve CSV | kapalı | Dışa aktarım, karneler, önceki oturum (ders bitince kendiliğinden açılır) |
+| ⚙ Ayarlar | kapalı | Kilitler, sıralama gizleme, günlük, derinlik görevi yanıtları |
+| 🧑‍🎓 **Öğrenci Listesi yönetimi** | kapalı (**en sonda**) | Liste görüntüleme, ekleme/düzenleme/pasifleştirme, misafir, ⬇ Listeyi İndir |
+
+Öğrenci Listesi bölümünde **grup** ve **aktif/pasif/misafir** filtreleri ile
+**isim/kod arama kutusu** bulunur.
+
+---
+
 ## Öğretmen kısayolları
 
 | Tuş | İşlev |
@@ -326,6 +421,8 @@ src/views.js           İstemcilere giden görünüm paketleri
 src/rounds.js          Tur yaşam döngüsü, puanlama, iptal, sıfırlama
 src/reveal.js          Üç aşamalı sıralama gösterimi, rozetler, final
 src/scoring.js         Puan formülü
+src/roster.js          Kalıcı öğrenci listesi (isim ↔ kod), misafir, liste indirme
+src/socket-teacher.js  Öğretmen paneli socket olayları
 src/measure.js         Ölçme standardı: 12 sütunluk olay kaydı, CSV, öğrenci raporu
 src/karne.js           A4 yazdırılabilir veli karnesi (tek / toplu)
 public/index.html      Öğrenci ekranı
@@ -335,10 +432,13 @@ public/js/stations.js  Üç istasyonun görev ekranları + inşa ızgarası
 public/js/screens.js   Sonuç sahnesi, sıralama, final
 public/js/minigames.js Bekleme mini oyunları
 public/js/fx.js        Ses + konfeti + sayaç animasyonu
+public/js/lobby.js     Sınıf oturumu girişi: bekleme ekranı, ortam animasyonu, isim kartları
 public/js/app.js       Öğrenci istemcisi
 public/js/teacher.js   Öğretmen paneli kumandası
 public/js/teacher-rapor.js  Panelin ölçme/rapor bölümü (CSV, karne, rapor ekranı)
+public/js/teacher-liste.js  Panelin Öğrenci Listesi yönetim bölümü
 data/spatial.json      Tüm içerik (üretilmiş + doğrulanmış)
+data/ogrenciler.json   Kalıcı isim ↔ kod listesi (tüm oyunlarda AYNI dosya)
 tools/                 İçerik üreticisi, geometri kitaplığı, duman testi
 ```
 
@@ -458,3 +558,5 @@ doğrulama eksiksizdir.
 | Renk körlüğü | Glif + doku + renk birlikte; ızgara ve blok yüzleri taramalı; düğmelerde ikon + metin |
 | `c` çeldiricileri doğrulanmış | Geçersiz açınımlar 24'lük hesaplanmış havuzdan; her seçenek üretim sonrası bağımsız olarak yeniden katlanarak sınanır |
 | Ölçme standardı | 12 sütunlu olay kaydı sabit adlarla; takma ad; isimli/kodlu tek dosya CSV; öğrenci raporu; tek ve toplu A4 karne — hepsi `node tools/smoke-test.js` içinde sınanır |
+| Sınıf oturumu modeli | Öğrenci isim yazmaz/grup seçmez; sayaçsız bekleme → set seçilince yenilemesiz isim kartları; başka grupların isimleri pakete hiç girmez — duman testinde sınanır |
+| Misafir | Panelden `M-01`… kodlu anlık ekleme; kalıcı listeye ve araştırma CSV'sine girmez — duman testinde sınanır |

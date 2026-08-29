@@ -27,7 +27,7 @@ function startStation(index) {
   g.stationIndex = Math.max(0, Math.min(g.order.length - 1, index));
   g.round = -1;
   g.paused = false;
-  for (const p of state.players.values()) {
+  for (const p of S.stagePlayers()) {
     p.bonusDone = [];
     if (p.rankStart === null || p.rankStart === undefined) p.rankStart = S.rankOf(S.idOf(p)).rank;
   }
@@ -57,7 +57,8 @@ function startRound(index) {
     t.answered = false;
     t.draft = null;
   }
-  for (const p of state.players.values()) {
+  // Görev YALNIZ aktif grubun oyuncularına dağıtılır (tek grup oturumu).
+  for (const p of S.stagePlayers()) {
     const task = content.getTask(S.tierOf(p), stationId(), index);
     p.current = { task, roundKey: roundKey(), answered: false, startedAt: now() };
     p.lastResult = null;
@@ -75,7 +76,7 @@ function endRound() {
   g.roundOpen = false;
   g.phase = 'between';
   // Cevaplamayanlar: seri sıfırlanır, sonuç kartı üretilir.
-  for (const p of state.players.values()) {
+  for (const p of S.stagePlayers()) {
     if (p.current && !p.current.answered) {
       const holder = S.scoreHolder(p);
       holder.streak = 0;
@@ -193,7 +194,7 @@ function resultCard(p, info) {
 }
 
 function allAnswered() {
-  const online = [...state.players.values()].filter((p) => p.online);
+  const online = S.stagePlayers().filter((p) => p.online);
   if (!online.length) return false;
   return online.every((p) => p.current && p.current.answered);
 }
@@ -290,7 +291,7 @@ function resetAll() {
   g.deadline = null;
   state.reveal = null;
   state.starAnswers.length = 0;
-  for (const p of state.players.values()) {
+  for (const p of state.players.values()) { // sahne dışı olanlar da temizlenir
     Object.assign(p, {
       score: 0, streak: 0, bestStreak: 0, correct: 0, total: 0,
       fastestMs: null, current: null, lastResult: null, finalCard: null,

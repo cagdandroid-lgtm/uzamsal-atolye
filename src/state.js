@@ -5,6 +5,7 @@
  */
 
 const content = require('./content');
+const roster = require('./roster');
 
 const TEAM_COLORS = [
   { id: 'kirmizi', name: 'Kiremit', hex: '#e8615a' },
@@ -23,6 +24,10 @@ const TEAM_NAME_IDEAS = [
 const state = {
   game: {
     group: 'e',
+    // Öğretmen henüz set/paket seçimi yapmadıysa öğrenci ekranı BEKLEME
+    // ekranında kalır (sınıf oturumu modeli). Seçim yapılınca kendiliğinden
+    // o grubun isim kartlarına döner.
+    groupChosen: false,
     order: content.STATION_ORDER.slice(),
     stationIndex: -1, // -1 = henüz istasyon açılmadı
     round: -1,
@@ -41,11 +46,13 @@ const state = {
   reveal: null, // {stage, seconds, endsAt, optOut:Set, scope, nameMode, sent}
   starAnswers: [], // {name, prompt, text, at}
   log: [],
-  kicked: new Map(), // isim(küçük harf) -> zaman damgası
+  kicked: new Map(), // ogrenci kodu -> atılma zamanı
+  lobbyCount: 0, // adını henüz seçmemiş açık ekran sayısı (panelde görünür)
 
-  // İsim ↔ kod eşlemesi: YALNIZ öğretmen panelinde yaşar. Oyuncu atılsa da
-  // burada kalır ki kayıtlardaki kod bir isme çözülebilsin.
-  roster: new Map(), // kod -> {code, name, sid}
+  // Bu oturumda gerçekten katılmış olanlar. Oyuncu atılsa da burada kalır ki
+  // kayıtlardaki kod bir isme çözülebilsin. İsim ↔ kod eşlemesi yalnız
+  // öğretmen panelinde görünür.
+  roster: new Map(), // kod -> {code, name, sid, misafir}
 
   // Ölçme ve veri standardı (bkz. src/measure.js). Veri BELLEKTE tutulur.
   measure: {
@@ -54,7 +61,6 @@ const state = {
     previous: null, // içe aktarılan önceki oturum özeti
     exportedAt: null,
     dirty: false,
-    seq: 0,
   },
 };
 
@@ -63,42 +69,48 @@ let teamSeq = 0;
 
 // -------------------------------------------------------- takma ad (kod)
 /*
- * Kayıtlarda öğrencinin ADI değil KODU yazılır (ör. E-07). Kod ilk girişte
- * verilir ve oturum boyunca değişmez; isim değişse de kod aynı kalır.
- * Türkçe 'i' → 'İ' sorununu doğurmasın diye harf tablodan seçilir.
+ * Kayıtlarda öğrencinin ADI değil KODU yazılır ve kod KALICI ana listeden
+ * (data/ogrenciler.json) gelir — öğrenci her hafta her oyunda aynı kodu alır.
+ * Oyun artık kod üretmez; yalnız listeden okur.
  */
-const CODE_LETTER = { e: 'E', i: 'I', c: 'C', p: 'P' };
+const codeOf = (player) => player.code;
 
-function assignCode(player) {
-  if (player.code) return player.code;
-  const harf = CODE_LETTER[state.game.group] || 'X';
-  const n = ++state.measure.seq;
-  player.code = `${harf}-${String(n).padStart(2, '0')}`;
-  state.roster.set(player.code, { code: player.code, name: player.name, sid: player.sid });
-  return player.code;
-}
-
-const codeOf = (player) => player.code || assignCode(player);
-
-/** Kodu isme çözer (isimli CSV ve karne için). Atılan öğrenci de bulunur. */
+/** Kodu isme çözer (isimli CSV ve karne için). Ayrılan öğrenci de bulunur. */
 function nameOfCode(code) {
+  const o = roster.get(code);
+  if (o) return o.isim;
   const r = state.roster.get(code);
   return r ? r.name : code;
 }
 
-/** İsim değişince eşleme tablosu da güncellenir. */
-function touchRoster(player) {
-  if (!player.code) return;
-  const r = state.roster.get(player.code);
-  if (r) { r.name = player.name; r.sid = player.sid; }
-}
+const isGuest = (code) => {
+  const o = roster.get(code);
+  return !!(o && o.misafir);
+};
+
+/*
+ * TEK GRUP OTURUMU: bir oyun oturumu TEK gruba aittir. Sahne, lobi ve tüm
+ * sayaçlar yalnız AKTİF grubun oyuncularını sayar. Kilit açıkken farklı
+ * gruptan giren öğrenci sahneye ve sayaca dahil edilmez; panelde
+ * "farklı grup ⚠" işaretiyle ayrı listelenir.
+ */
+const onStage = (player) => player.grup === state.game.group;
+
+/** Sahnedeki (aktif gruptaki) oyuncular. */
+const stagePlayers = () => [...state.players.values()].filter(onStage);
+
+/** Farklı gruptan girmiş oyuncular — sahne dışıdır. */
+const offStagePlayers = () => [...state.players.values()].filter((p) => !onStage(p));
 
 // ------------------------------------------------------------------ oyuncu
-function newPlayer(sid, name) {
+/** Oyuncu DAİMA kalıcı listedeki bir kayıttan üretilir (isim yazılmaz, seçilir). */
+function newPlayer(sid, entry) {
   return {
     sid,
-    name,
-    code: null, // takma ad (E-07) — ilk girişte atanır
+    code: entry.kod, // kalıcı listeden gelen takma ad (ör. E-07 / misafirde M-01)
+    name: entry.isim,
+    grup: entry.grup, // öğrencinin listedeki grubu (aktif gruptan farklı olabilir)
+    misafir: !!entry.misafir,
     socketId: null,
     online: false,
     score: 0,
@@ -119,20 +131,21 @@ function newPlayer(sid, name) {
   };
 }
 
-const norm = (s) => String(s || '').trim().replace(/\s+/g, ' ').slice(0, 20);
+const norm = (s) => String(s || '').trim().replace(/\s+/g, ' ').slice(0, 30);
 const lower = (s) => norm(s).toLocaleLowerCase('tr');
 
-function findByName(name) {
-  const n = lower(name);
-  for (const p of state.players.values()) if (lower(p.name) === n) return p;
+/** Bir kodun oyundaki oyuncusu (isim kartının "alınmış" olup olmadığı). */
+function findByCode(code) {
+  for (const p of state.players.values()) if (p.code === code) return p;
   return null;
 }
 
-function isKicked(name) {
-  const t = state.kicked.get(lower(name));
+/** Atılan öğrenci kısa süre aynı KODLA geri giremez. */
+function isKicked(code) {
+  const t = state.kicked.get(code);
   if (!t) return false;
   if (Date.now() - t > KICK_COOLDOWN_MS) {
-    state.kicked.delete(lower(name));
+    state.kicked.delete(code);
     return false;
   }
   return true;
@@ -150,7 +163,7 @@ function teamOf(player) {
 function makeTeams(size) {
   state.teams.clear();
   teamSeq = 0;
-  const list = [...state.players.values()].filter((p) => !p.left);
+  const list = stagePlayers().filter((p) => !p.left); // yalnız aktif grup
   const shuffled = list.sort(() => Math.random() - 0.5);
   const n = Math.max(2, size | 0);
   for (let i = 0; i < shuffled.length; i += n) {
@@ -219,11 +232,15 @@ function idOf(player) {
 }
 
 function holders() {
-  return state.game.teamMode ? [...state.teams.values()] : [...state.players.values()];
+  if (!state.game.teamMode) return stagePlayers();
+  // Takım kurulduktan SONRA katılan öğrenci henüz takımsızdır; kaybolmasın diye
+  // sıralamada tek başına yer alır (öğretmen "🔀 Karıştır" ile takıma alır).
+  return [...state.teams.values(), ...stagePlayers().filter((p) => !teamOf(p))];
 }
 
 function membersOf(holder) {
-  if (!state.game.teamMode) return [holder];
+  // holder bir OYUNCU da olabilir (takım modunda henüz takıma girmemiş kişi).
+  if (!state.game.teamMode || !Array.isArray(holder.members)) return [holder];
   return holder.members.map((sid) => state.players.get(sid)).filter(Boolean);
 }
 
@@ -262,11 +279,13 @@ module.exports = {
   newPlayer,
   norm,
   lower,
-  findByName,
-  assignCode,
+  findByCode,
   codeOf,
   nameOfCode,
-  touchRoster,
+  isGuest,
+  onStage,
+  stagePlayers,
+  offStagePlayers,
   isKicked,
   tierOf,
   teamOf,

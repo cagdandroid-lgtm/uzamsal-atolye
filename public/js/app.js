@@ -3,10 +3,11 @@
   'use strict';
   const el = Ciz.el;
   const $ = (id) => document.getElementById(id);
-  const EKRANLAR = ['Giris', 'Bilgi', 'Gorev', 'Bekleme', 'Bonus', 'Sonuc', 'Sirala', 'Final', 'Takim'];
+  const EKRANLAR = ['Lobi', 'Bilgi', 'Gorev', 'Bekleme', 'Bonus', 'Sonuc', 'Sirala', 'Final', 'Takim'];
 
   const socket = io({ reconnectionDelayMax: 4000 });
   let sid = localStorage.getItem('uzamsal-sid') || '';
+  let girdi = false; // adını seçip oyuna girdi mi
   let durum = null;
   let imzaOnceki = '';
   let sayacZaman = null;
@@ -14,34 +15,53 @@
   let insaKontrol = null;
 
   // ------------------------------------------------------------------ giriş
-  $('girisForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    katil($('isim').value);
+  /*
+   * SINIF OTURUMU MODELİ: öğrenci isim yazmaz, grup seçmez.
+   * Ekran açılınca sunucudan lobi paketi gelir (bekleme ya da isim kartları);
+   * öğrenci kendi adına dokununca 'student:pick' ile o koda bağlanır.
+   */
+  socket.on('student:lobby', (v) => {
+    if (girdi) return; // oyundaki öğrenciyi lobi paketleri etkilemez
+    goster('Lobi');
+    $('ustCubuk').hidden = true;
+    Lobi.ciz($('ekranLobi'), v, sec);
   });
 
-  function katil(isim) {
-    socket.emit('student:join', { name: isim, sid }, (cevap) => {
+  function sec(kod) {
+    socket.emit('student:pick', { kod }, (cevap) => {
       if (!cevap || cevap.error) {
-        const h = $('girisHata');
-        h.hidden = false;
-        h.textContent = '⚠️ ' + ((cevap && cevap.error) || 'Bağlanamadım, tekrar dene.');
-        return;
+        return Lobi.hata($('ekranLobi'), (cevap && cevap.error) || 'Bağlanamadım, tekrar dene.');
       }
-      sid = cevap.sid;
-      localStorage.setItem('uzamsal-sid', sid);
-      localStorage.setItem('uzamsal-isim', cevap.name);
-      window.TAKIM_FIKIR = cevap.ideas;
-      window.TAKIM_RENK = cevap.colors;
-      $('ustCubuk').hidden = false;
-      Ses.katil();
+      girildi(cevap);
     });
   }
 
-  const kayitliIsim = localStorage.getItem('uzamsal-isim');
-  if (sid && kayitliIsim) {
-    $('isim').value = kayitliIsim;
-    katil(kayitliIsim); // otomatik yeniden bağlanma
+  function girildi(cevap) {
+    girdi = true;
+    sid = cevap.sid;
+    localStorage.setItem('uzamsal-sid', sid);
+    localStorage.setItem('uzamsal-kod', cevap.kod);
+    window.TAKIM_FIKIR = cevap.ideas;
+    window.TAKIM_RENK = cevap.colors;
+    Lobi.kapat();
+    $('ustCubuk').hidden = false;
+    Ses.katil();
   }
+
+  /** Kopan bağlantı: oturum kimliğiyle sessizce kaldığı yerden devam eder. */
+  function geriDon() {
+    if (!sid) return;
+    socket.emit('student:rejoin', { sid }, (cevap) => {
+      if (cevap && cevap.ok) girildi(cevap);
+      else {
+        // Oturum sunucuda yok (sıfırlanmış olabilir) → lobiye dön.
+        girdi = false;
+        localStorage.removeItem('uzamsal-sid');
+        sid = '';
+      }
+    });
+  }
+  geriDon();
 
   $('sesDugme').addEventListener('click', () => {
     $('sesDugme').textContent = Ses.degistir() ? '🔊' : '🔇';
@@ -53,9 +73,7 @@
     document.body.innerHTML = `<main class="kapak"><div class="kart"><h1>👋 Görüşürüz</h1><p>${mesaj}</p></div></main>`;
   });
 
-  socket.on('connect', () => {
-    if (sid && kayitliIsim) katil(kayitliIsim);
-  });
+  socket.on('connect', geriDon);
 
   socket.on('student:state', (v) => {
     durum = v;
@@ -84,9 +102,10 @@
   }
 
   function ciz(v) {
+    if (!girdi) return; // henüz adını seçmedi: lobi ekranı yönetiyor
     ustCubuk(v);
     const imza = [
-      v.phase, v.paused, v.answered,
+      v.phase, v.paused, v.answered, v.sahneDisi,
       v.station && v.station.index, v.round && v.round.index,
       v.reveal && v.reveal.stage, v.reveal && v.reveal.optedOut,
       v.team && v.team.named, v.teamMode,
@@ -95,6 +114,11 @@
     if (imza === imzaOnceki) return;
     imzaOnceki = imza;
 
+    // Farklı gruptan girildiyse görev gelmez; öğretmen paneliden düzeltir.
+    if (v.sahneDisi) {
+      return bilgi('⏳', 'Şu an başka bir grup oynuyor',
+        'Öğretmenin seni birazdan alacak. Ekranını açık tut.');
+    }
     if (v.reveal) return goster('Sirala'), Ekran.sirala($('ekranSirala'), v.reveal, cekil);
     if (v.paused) return bilgi('⏸️', 'Öğretmeninizi dinleyin', 'Süreler donduruldu.');
     if (v.phase === 'final') return goster('Final'), Ekran.final($('ekranFinal'), v.final || {});

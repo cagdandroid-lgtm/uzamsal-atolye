@@ -11,6 +11,7 @@ const content = require('./src/content');
 const socketLayer = require('./src/socket');
 const measure = require('./src/measure');
 const karne = require('./src/karne');
+const roster = require('./src/roster');
 const S = require('./src/state');
 
 const app = express();
@@ -82,6 +83,18 @@ app.get('/teacher/karneler', teacherOnly, (req, res) => {
   res.send(karne.toplu({ mode: req.query.mod }));
 });
 
+/*
+ * "⬇ Listeyi İndir" — paneldeki güncel öğrenci listesi.
+ * Oturum içi düzenlemeler belleğe yazılır; kalıcılık için öğretmen bu dosyayı
+ * indirip depodaki data/ogrenciler.json'un üzerine koyar ve push'lar.
+ * MİSAFİRLER bu dosyaya YAZILMAZ (yalnız o oturum yaşarlar).
+ */
+app.get('/teacher/ogrenciler.json', teacherOnly, (_req, res) => {
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="ogrenciler.json"');
+  res.send(roster.toJson());
+});
+
 app.get('/saglik', (_req, res) => res.json({ ok: true, oyun: 'uzamsal-atolye' }));
 
 socketLayer.attach(io, auth);
@@ -89,6 +102,7 @@ socketLayer.attach(io, auth);
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
   content.load();
+  roster.load();
   console.log(`\n🧊 Uzamsal Atölye çalışıyor:  http://localhost:${PORT}`);
   console.log(`👩‍🏫 Öğretmen paneli:          http://localhost:${PORT}/teacher`);
   authLib.banner(cfg);

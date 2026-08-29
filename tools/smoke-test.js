@@ -11,11 +11,14 @@
 const http = require('http');
 const { io } = require('socket.io-client');
 const data = require('../data/spatial.json');
+const liste = require('../data/ogrenciler.json');
 
 const PORT = process.argv[2] || 3000;
 const URL = `http://localhost:${PORT}`;
-const OGRENCI = 12;
 const GRUP = 'i';
+// Sınıf oturumu modeli: öğrenci isim YAZMAZ, kalıcı listeden kendini seçer.
+const KADRO = liste.ogrenciler.filter((o) => o.grup === GRUP && o.aktif !== false);
+const OGRENCI = KADRO.length;
 
 let hata = 0;
 const kontrol = (ad, kosul) => {
@@ -69,23 +72,70 @@ async function main() {
   await bekle(400);
   kontrol('öğretmen paneline bağlanıldı', !!ogretmenDurum);
 
-  // ---------------------------------------------------------- katılım
+  // ------------------------------------------- sınıf oturumu modeli: giriş
+  // 1) Öğretmen henüz set seçmedi → ekranlar SAYAÇSIZ bekleme durumunda.
+  const ilkEkran = io(URL);
+  let ilkLobi = null;
+  ilkEkran.on('student:lobby', (v) => (ilkLobi = v));
+  await bekle(400);
+  kontrol('set seçilmeden ekran bekleme durumunda', ilkLobi && ilkLobi.hazir === false);
+  kontrol('bekleme paketinde hiç isim yok', ilkLobi.ogrenciler.length === 0);
+  kontrol('bekleme paketinde sayaç/süre alanı yok',
+    !('endsAt' in ilkLobi) && !('sayac' in ilkLobi) && !('deadline' in ilkLobi));
+  kontrol('panel bekleyen ekranı sayıyor', ogretmenDurum.lobiSayisi === 1);
+
+  // 2) Öğretmen grubu seçer → bekleyen ekran KENDİLİĞİNDEN isim kartlarına döner.
+  ogretmen.emit('teacher:group', { group: GRUP });
+  await bekle(400);
+  kontrol('grup seçilince bekleyen ekran yenilenmeden kartlara döndü',
+    ilkLobi && ilkLobi.hazir === true && ilkLobi.ogrenciler.length === OGRENCI);
+  kontrol('kartlarda baş harfli avatar bilgisi var',
+    ilkLobi.ogrenciler.every((o) => o.bas && o.bas.length >= 1 && o.isim));
+  // Yalnız AKTİF grubun aktif öğrencileri gelmeli; grup kodu bile gitmemeli.
+  const gelenKodlar = new Set(ilkLobi.ogrenciler.map((o) => o.kod));
+  const yabancilar = liste.ogrenciler.filter((o) => o.grup !== GRUP);
+  kontrol('BAŞKA grupların isimleri/sayısı pakette YOK',
+    yabancilar.every((o) => !gelenKodlar.has(o.kod)) &&
+    gelenKodlar.size === OGRENCI &&
+    !JSON.stringify(ilkLobi).includes('"grup"'));
+  kontrol('pasif öğrenciler kartlarda görünmüyor',
+    liste.ogrenciler.filter((o) => o.grup === GRUP && o.aktif === false)
+      .every((o) => !gelenKodlar.has(o.kod)));
+  ilkEkran.close();
+  await bekle(200);
+
+  // 3) Öğrenciler kendi adlarına dokunarak girer (isim yazmadan).
   const ogrenciler = [];
-  for (let i = 0; i < OGRENCI; i++) {
+  for (const kayit of KADRO) {
     const s = io(URL);
-    const o = { s, ad: 'Öğrenci' + (i + 1), sid: null, durum: null };
+    const o = { s, ad: kayit.isim, kod: kayit.kod, sid: null, durum: null, lobi: null };
     s.on('student:state', (v) => (o.durum = v));
-    await new Promise((ok) => s.emit('student:join', { name: o.ad }, (c) => {
+    s.on('student:lobby', (v) => (o.lobi = v));
+    await new Promise((ok) => s.emit('student:pick', { kod: kayit.kod }, (c) => {
       o.sid = c && c.sid;
       ok();
     }));
     ogrenciler.push(o);
   }
-  await bekle(300);
-  kontrol(`${OGRENCI} öğrenci katıldı`, ogretmenDurum.players.length === OGRENCI);
+  await bekle(400);
+  kontrol(`${OGRENCI} öğrenci isim kartından katıldı`, ogretmenDurum.players.length === OGRENCI);
+  kontrol('kayıtlarda listedeki KALICI kod kullanıldı',
+    ogretmenDurum.players.every((p) => KADRO.some((k) => k.kod === p.code)));
 
-  ogretmen.emit('teacher:group', { group: GRUP });
-  await bekle(150);
+  // Alınan isim soluklaşır: kart "alinmis" işaretlenir ve yeniden seçilemez.
+  const gozlemci = io(URL);
+  let gozLobi = null;
+  gozlemci.on('student:lobby', (v) => (gozLobi = v));
+  await bekle(350);
+  kontrol('alınan isimler kartlarda "oyunda" olarak işaretli',
+    gozLobi && gozLobi.ogrenciler.every((o) => o.alinmis));
+  const capraz = await new Promise((ok) => gozlemci.emit('student:pick', { kod: KADRO[0].kod }, ok));
+  kontrol('alınmış isme başkası giremez', !!(capraz && capraz.error));
+  const yabanci = liste.ogrenciler.find((o) => o.grup !== GRUP && o.aktif !== false);
+  const yabanciCevap = await new Promise((ok) => gozlemci.emit('student:pick', { kod: yabanci.kod }, ok));
+  kontrol('başka grubun kodu sunucuda reddedildi', !!(yabanciCevap && yabanciCevap.error));
+  gozlemci.close();
+  await bekle(200);
 
   // Bir öğrenciye kişiye özel üst katman atanır (üstün yetenekli yolu).
   ogretmen.emit('teacher:tier', { sid: ogrenciler[0].sid, tier: 'c' });
@@ -139,7 +189,7 @@ async function main() {
   kontrol('kopan öğrenci listeden silinmedi, çevrimdışı işaretlendi',
     ogretmenDurum.players.find((p) => p.sid === kacan.sid).online === false);
   const geri = io(URL);
-  await new Promise((ok) => geri.emit('student:join', { name: kacan.ad, sid: kacan.sid }, ok));
+  await new Promise((ok) => geri.emit('student:rejoin', { sid: kacan.sid }, ok));
   await bekle(300);
   const doncu = ogretmenDurum.players.find((p) => p.sid === kacan.sid);
   kontrol('geri dönen öğrenci puanını korudu', doncu.online === true && doncu.score === puanOnce);
@@ -200,7 +250,7 @@ async function main() {
   const STANDART = ['zaman', 'oyun', 'set_veya_paket', 'grup', 'ogrenci_kod', 'gorev_id',
     'kategori', 'chc', 'zorluk', 'sonuc', 'sure_sn', 'deneme', 'ipucu_kullanildi'];
 
-  kontrol('her öğrenciye takma ad (kod) verildi',
+  kontrol('her öğrenciye kalıcı listeden kod verildi',
     ogretmenDurum.players.every((p) => /^[EIC]-\d{2}$/.test(p.code || '')));
   kontrol('kodlar tekrarsız',
     new Set(ogretmenDurum.players.map((p) => p.code)).size === ogretmenDurum.players.length);
@@ -218,7 +268,7 @@ async function main() {
     /filename="uzamsal-atolye_[eic]_\d{4}-\d{2}-\d{2}\.csv"/.test(csvKodlu.disposition || ''));
   const kodluSatir = csvKodlu.body.replace(/^\uFEFF/, '').split('\r\n')[1].split(',');
   kontrol('kodlu CSV isim değil KOD yazıyor',
-    /^[EIC]-\d{2}$/.test(kodluSatir[4]) && !csvKodlu.body.includes('Öğrenci1'));
+    /^[EIC]-\d{2}$/.test(kodluSatir[4]) && !KADRO.some((k) => csvKodlu.body.includes(k.isim)));
   kontrol('kodlu CSV tüm öğrencileri tek dosyada topluyor',
     new Set(csvKodlu.body.split('\r\n').slice(1).filter(Boolean).map((r) => r.split(',')[4])).size > 1);
   kontrol('sonuc sütunu yalnız standart değerleri alıyor',
@@ -231,7 +281,8 @@ async function main() {
   const isimliBaslik = csvIsimli.body.replace(/^\uFEFF/, '').split('\r\n')[0].split(',');
   kontrol('isimli CSV standart 12 sütunu bozmadan isim ekliyor',
     JSON.stringify(isimliBaslik.slice(0, 13)) === JSON.stringify(STANDART) &&
-    isimliBaslik[13] === 'ogrenci_ad' && csvIsimli.body.includes('Öğrenci'));
+    isimliBaslik[13] === 'ogrenci_ad' && isimliBaslik[14] === 'misafir' &&
+    csvIsimli.body.includes(KADRO[0].isim));
 
   const rapor = await new Promise((ok) => ogretmen.emit('teacher:report', { sid: ogrenciler[1].sid }, ok));
   kontrol('öğrenci raporu üretildi', !!rapor && rapor.toplamGorev > 0);
@@ -257,6 +308,85 @@ async function main() {
   kontrol('önceki oturum CSV\'si içe aktarıldı', !!(iceAktar && iceAktar.ok));
   const rapor2 = await new Promise((ok) => ogretmen.emit('teacher:report', { sid: ogrenciler[1].sid }, ok));
   kontrol('raporda "geçen oturuma göre değişim" satırı belirdi', !!rapor2.onceki);
+
+  // ---------------------------------------- misafir + öğrenci listesi yönetimi
+  const misafir = await new Promise((ok) =>
+    ogretmen.emit('teacher:guestAdd', { isim: 'Ziyaretçi Zeynep' }, ok));
+  kontrol('misafir M-01 kodu aldı', !!(misafir && misafir.ok && misafir.ogrenci.kod === 'M-01'));
+
+  // Lobide KALAN bir gözlemci: kart değişikliklerini canlı izler.
+  const lobiGozcu = io(URL);
+  let lobiSon = null;
+  lobiGozcu.on('student:lobby', (v) => (lobiSon = v));
+
+  const misafirEkran = io(URL);
+  await bekle(350);
+  kontrol('misafir isim kartları arasında göründü',
+    lobiSon.ogrenciler.some((o) => o.kod === 'M-01' && o.misafir));
+  await new Promise((ok) => misafirEkran.emit('student:pick', { kod: 'M-01' }, ok));
+  await bekle(300);
+  kontrol('misafir oyuna katıldı',
+    ogretmenDurum.players.some((p) => p.code === 'M-01' && p.misafir));
+
+  // Misafir bir görev cevaplasın ki CSV'de satırı olsun.
+  ogretmen.emit('teacher:station', { index: 0 });
+  await bekle(500);
+  const mis = ogretmenDurum.players.find((p) => p.code === 'M-01');
+  if (mis) {
+    misafirEkran.emit('student:answer', { option: dogruCevap(GRUP, 'acinim', 0) });
+    await bekle(400);
+  }
+  const csvM = await metinAl('/teacher/rapor.csv?mod=kodlu', cerez);
+  const csvMi = await metinAl('/teacher/rapor.csv?mod=isimli', cerez);
+  kontrol('misafir ARAŞTIRMA (kodlu) CSV\'sine girmiyor', !csvM.body.includes('M-01'));
+  kontrol('misafir isimli CSV\'de "misafir" işaretiyle duruyor',
+    csvMi.body.split('\r\n').some((r) => r.startsWith('2') && r.includes('M-01') && r.endsWith(',1')));
+
+  const listeJson = await metinAl('/teacher/ogrenciler.json', cerez);
+  const inen = JSON.parse(listeJson.body);
+  kontrol('"Listeyi İndir" güncel listeyi veriyor',
+    Array.isArray(inen.ogrenciler) && inen.ogrenciler.length === liste.ogrenciler.length);
+  kontrol('indirilen listede MİSAFİR yok', !inen.ogrenciler.some((o) => o.kod === 'M-01'));
+  kontrol('indirilen listede kodlar korundu',
+    liste.ogrenciler.every((o) => inen.ogrenciler.some((x) => x.kod === o.kod && x.isim === o.isim)));
+
+  // Pasifleştirme: kart listeden düşer ama kayıt ve kod korunur.
+  const kurban = KADRO[KADRO.length - 1];
+  await new Promise((ok) => ogretmen.emit('teacher:listUpdate', { kod: kurban.kod, aktif: false }, ok));
+  await bekle(300);
+  kontrol('pasifleştirilen öğrenci giriş kartlarından düştü',
+    !lobiSon.ogrenciler.some((o) => o.kod === kurban.kod));
+  const inen2 = JSON.parse((await metinAl('/teacher/ogrenciler.json', cerez)).body);
+  kontrol('pasif öğrenci silinmedi, aktif:false oldu',
+    inen2.ogrenciler.some((o) => o.kod === kurban.kod && o.aktif === false));
+  await new Promise((ok) => ogretmen.emit('teacher:listUpdate', { kod: kurban.kod, aktif: true }, ok));
+
+  // Serbest bırakma: kart yeniden seçilebilir olur.
+  const birakilan = ogrenciler[2];
+  ogretmen.emit('teacher:release', { kod: birakilan.kod });
+  await bekle(350);
+  kontrol('serbest bırakılan isim kartı yeniden seçilebilir',
+    lobiSon.ogrenciler.some((o) => o.kod === birakilan.kod && !o.alinmis));
+  misafirEkran.close();
+  lobiGozcu.close();
+  await bekle(200);
+
+  // ------------------------------------------------- tek grup oturumu
+  const baskaGrup = data.groups.e ? 'e' : 'c';
+  ogretmen.emit('teacher:group', { group: baskaGrup });
+  await bekle(400);
+  kontrol('grup değişince eski oyuncular sahne DIŞINA alındı',
+    ogretmenDurum.farkliGrup.length > 0 && ogretmenDurum.players.length === 0);
+  kontrol('sayaçlar yalnız aktif grubu sayıyor', ogretmenDurum.leaderboard.length === 0);
+  kontrol('grup değişince takımlar dağıtıldı',
+    ogretmenDurum.game.teamMode === false && ogretmenDurum.teams.length === 0);
+  const tasinacak = ogretmenDurum.farkliGrup[0];
+  ogretmen.emit('teacher:moveToActive', { sid: tasinacak.sid });
+  await bekle(300);
+  kontrol('farklı gruptaki oyuncu aktif gruba taşınabiliyor',
+    ogretmenDurum.players.some((p) => p.sid === tasinacak.sid));
+  ogretmen.emit('teacher:group', { group: GRUP });
+  await bekle(300);
 
   // ------------------------------------------------------------ kapanış
   const olayOnce = ogretmenDurum.measure.olay;

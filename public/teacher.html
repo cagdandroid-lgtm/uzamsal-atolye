@@ -9,44 +9,88 @@
 <body class="tema-i">
 <div class="panel">
 
+  <!-- Panelin üstü hep sade kalır: yalnız kimlik ve canlı durum rozetleri. -->
   <div class="kart">
     <h1>👩‍🏫 Uzamsal Atölye · Öğretmen Paneli</h1>
     <div class="kumanda">
-      <label>Grup:
-        <select id="grup" class="kucuk-secim"></select>
-      </label>
       <span class="rozet" id="durumRozet">⏹ Hazırlık</span>
       <span class="rozet" id="sayimRozet">👥 0</span>
+      <span class="rozet" id="lobiRozet">🚪 0 bekleyen</span>
       <span class="bosluk"></span>
       <label class="rozet"><input type="checkbox" id="oto"> ⏭ Otomatik ilerlet</label>
     </div>
   </div>
 
-  <div class="kart">
-    <h2>🚏 Atölye turu</h2>
-    <p class="ipucu">İstasyonları sırayla aç; puanlar toplanarak devam eder.</p>
-    <div class="kumanda" id="istasyonlar"></div>
-    <hr style="border:none;border-top:1px solid var(--cizgi);margin:14px 0">
-    <div class="kumanda">
-      <button class="btn btn-yesil" id="devam">▶ Devam</button>
-      <button class="btn btn-sari" id="duraklat">⏸ Duraklat</button>
-      <button class="btn btn-mavi" id="sonraki">⏭ Sonraki görev</button>
-      <button class="btn btn-kirmizi" id="bitirTur">⏹ Turu bitir</button>
-      <div class="yikici">
-        <button class="btn btn-kirmizi" id="iptal">🚫 Soruyu iptal et</button>
-        <button class="btn btn-kirmizi" id="sifirla">♻ Sıfırla</button>
+  <!-- ============================ VARSAYILAN AÇIK: oyunu oynatmak için gerekenler -->
+  <details class="bolum" id="bolumAkis" open>
+    <summary><span class="bolum-ad">🎛 Oyun akışı</span><span class="bolum-ozet" id="ozetAkis"></span></summary>
+    <div class="bolum-ic">
+
+      <div class="secim-satiri">
+        <h3>1 · Set / grup seç</h3>
+        <p class="ipucu">
+          Seçimi yaptığın an bekleyen öğrenci ekranları kendiliğinden bu grubun
+          <b>isim kartlarına</b> döner — öğrenciler isim yazmaz, grup seçmez.
+        </p>
+        <div class="kumanda" id="grupKumanda"></div>
+        <div class="kumanda" style="margin-top:10px">
+          <span class="rozet" id="lobiDurum">Kartlar gizli</span>
+          <button class="btn btn-gri btn-kucuk" id="lobiKapat">🙈 Kartları gizle</button>
+        </div>
+      </div>
+
+      <hr class="ayirac">
+
+      <h3>2 · İstasyonu aç</h3>
+      <div class="kumanda" id="istasyonlar"></div>
+
+      <hr class="ayirac">
+
+      <h3>3 · Turu yönet</h3>
+      <div class="kumanda">
+        <button class="btn btn-yesil" id="devam">▶ Devam</button>
+        <button class="btn btn-sari" id="duraklat">⏸ Duraklat</button>
+        <button class="btn btn-mavi" id="sonraki">⏭ Sonraki görev</button>
+        <button class="btn btn-kirmizi" id="bitirTur">⏹ Turu bitir</button>
+        <div class="yikici">
+          <button class="btn btn-kirmizi" id="iptal">🚫 Soruyu iptal et</button>
+          <button class="btn btn-kirmizi" id="sifirla">♻ Sıfırla</button>
+        </div>
       </div>
     </div>
-    <div class="kumanda" style="margin-top:12px">
-      <label class="rozet"><input type="checkbox" id="kilit"> 🔒 Girişleri kilitle</label>
-      <label class="rozet"><input type="checkbox" id="isimKilit"> 🏷 İsimleri kilitle</label>
-      <label class="rozet"><input type="checkbox" id="gizle"> 🙈 Sıralamayı gizle</label>
-    </div>
-  </div>
+  </details>
 
-  <div class="panel-satir">
-    <div class="kart">
-      <h2>📊 Sıralama gösterimi</h2>
+  <!-- ============================ VARSAYILAN AÇIK: canlı oyun durumu -->
+  <details class="bolum" id="bolumDurum" open>
+    <summary><span class="bolum-ad">📡 Canlı durum</span><span class="bolum-ozet" id="ozetDurum"></span></summary>
+    <div class="bolum-ic panel-satir">
+      <div>
+        <h3>🏆 Skor tablosu</h3>
+        <table class="liste"><tbody id="skorTablosu"></tbody></table>
+      </div>
+      <div>
+        <h3>👥 Sahnedeki öğrenciler</h3>
+        <p class="ipucu">
+          <b>Kod</b> takma addır: kayıtlara adı değil bu kod yazılır.
+          İsim ↔ kod eşlemesi yalnız bu paneldedir.
+        </p>
+        <table class="liste">
+          <thead><tr><th>Durum</th><th>Kod</th><th>İsim</th><th>Puan</th><th>Doğru</th><th>Katman</th><th>İşlem</th></tr></thead>
+          <tbody id="ogrenciler"></tbody>
+        </table>
+        <div id="farkliGrupKutu" hidden>
+          <h3>⚠ Farklı gruptan girenler</h3>
+          <p class="ipucu">Bu oyuncular sahneye ve sayaçlara dahil DEĞİL. Aktif gruba taşıyabilir ya da çıkarabilirsin.</p>
+          <table class="liste"><tbody id="farkliGrup"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <!-- ============================ VARSAYILAN KAPALI -->
+  <details class="bolum" id="bolumSirala">
+    <summary><span class="bolum-ad">📊 Sıralama sahnesi</span><span class="bolum-ozet" id="ozetSirala"></span></summary>
+    <div class="bolum-ic">
       <div class="kumanda" id="siralamaKumanda">
         <span>Çekilme süresi:</span>
         <button class="btn btn-mavi btn-kucuk sure" data-s="5">5 sn</button>
@@ -76,79 +120,120 @@
         </div>
       </div>
     </div>
+  </details>
 
-    <div class="kart">
-      <h2>🏆 Canlı skor tablosu</h2>
-      <table class="liste"><tbody id="skorTablosu"></tbody></table>
+  <details class="bolum" id="bolumTakim">
+    <summary><span class="bolum-ad">🤝 Takım modu</span><span class="bolum-ozet" id="ozetTakim"></span></summary>
+    <div class="bolum-ic">
+      <div class="kumanda">
+        <label class="rozet"><input type="checkbox" id="takimModu"> Takım modu açık</label>
+        <label>Takım boyutu: <input id="takimBoyut" class="kucuk-secim" type="number" min="2" max="5" value="2" style="width:70px"></label>
+        <button class="btn btn-mavi btn-kucuk" id="karistir">🔀 Karıştır</button>
+      </div>
+      <div id="takimlar" style="margin-top:10px"></div>
     </div>
-  </div>
+  </details>
 
-  <div class="kart">
-    <h2>🤝 Takım modu</h2>
-    <div class="kumanda">
-      <label class="rozet"><input type="checkbox" id="takimModu"> Takım modu açık</label>
-      <label>Takım boyutu: <input id="takimBoyut" class="kucuk-secim" type="number" min="2" max="5" value="2" style="width:70px"></label>
-      <button class="btn btn-mavi btn-kucuk" id="karistir">🔀 Karıştır</button>
+  <details class="bolum" id="bolumOlcme">
+    <summary><span class="bolum-ad">📈 Raporlar ve CSV</span><span class="bolum-ozet" id="ozetOlcme"></span></summary>
+    <div class="bolum-ic">
+      <div id="indirHatirlatma" class="uyari" hidden></div>
+      <p class="ipucu">
+        Veriler yalnız <b>bellekte</b> tutulur — sunucu yeniden başlarsa kaybolur.
+        Ders bitmeden CSV'yi indir.
+      </p>
+
+      <div class="kumanda">
+        <span class="rozet" id="olayRozet">🧾 0 kayıt</span>
+        <span class="rozet" id="dosyaRozet">📄 —</span>
+        <label>Dışa aktarım:
+          <select id="csvMod" class="kucuk-secim">
+            <option value="kodlu">Kodlu (araştırma · misafirsiz)</option>
+            <option value="isimli">İsimli (veli raporu · misafir işaretli)</option>
+          </select>
+        </label>
+        <button class="btn btn-mavi" id="csvIndir">⬇ CSV indir (tüm öğrenciler)</button>
+      </div>
+
+      <div class="kumanda" style="margin-top:12px">
+        <button class="btn btn-mavi" id="karnelerIndir">🖨 Tüm Karneleri İndir</button>
+        <span class="ipucu">Her öğrenci için bir A4 sayfa, tek yazdırılabilir belge.</span>
+      </div>
+
+      <hr class="ayirac">
+      <div class="kumanda">
+        <label class="btn btn-gri" for="oncekiCsv" style="cursor:pointer">📥 Önceki oturum CSV'sini yükle</label>
+        <input id="oncekiCsv" type="file" accept=".csv,text/csv" hidden>
+        <span id="oncekiDurum" class="ipucu">Yüklenirse öğrenci raporunda “geçen oturuma göre değişim” satırı görünür.</span>
+        <button class="btn btn-gri btn-kucuk" id="oncekiSil" hidden>✖ kaldır</button>
+      </div>
     </div>
-    <div id="takimlar" style="margin-top:10px"></div>
-  </div>
+  </details>
 
-  <div class="kart">
-    <h2>👥 Öğrenciler</h2>
-    <p class="ipucu">
-      <b>Kod</b> sütunu takma addır: kayıtlarda öğrencinin adı değil bu kod yazılır.
-      İsim ↔ kod eşlemesi yalnız bu paneldedir.
-    </p>
-    <table class="liste">
-      <thead><tr><th>Durum</th><th>Kod</th><th>İsim</th><th>Puan</th><th>Doğru</th><th>Katman</th><th>İşlem</th></tr></thead>
-      <tbody id="ogrenciler"></tbody>
-    </table>
-  </div>
-
-  <div class="kart" id="olcmeKart">
-    <h2>📈 Ölçme ve raporlar</h2>
-    <div id="indirHatirlatma" class="uyari" hidden></div>
-    <p class="ipucu">
-      Veriler yalnız <b>bellekte</b> tutulur — sunucu yeniden başlarsa kaybolur.
-      Ders bitmeden CSV'yi indir.
-    </p>
-
-    <div class="kumanda">
-      <span class="rozet" id="olayRozet">🧾 0 kayıt</span>
-      <span class="rozet" id="dosyaRozet">📄 —</span>
-      <label>Dışa aktarım:
-        <select id="csvMod" class="kucuk-secim">
-          <option value="kodlu">Kodlu (araştırma için)</option>
-          <option value="isimli">İsimli (veli raporu için)</option>
-        </select>
-      </label>
-      <button class="btn btn-mavi" id="csvIndir">⬇ CSV indir (tüm öğrenciler)</button>
+  <details class="bolum" id="bolumAyar">
+    <summary><span class="bolum-ad">⚙ Ayarlar</span><span class="bolum-ozet" id="ozetAyar"></span></summary>
+    <div class="bolum-ic">
+      <div class="kumanda">
+        <label class="rozet"><input type="checkbox" id="kilit"> 🔒 Girişleri kilitle</label>
+        <label class="rozet"><input type="checkbox" id="isimKilit"> 🏷 İsimleri kilitle</label>
+        <label class="rozet"><input type="checkbox" id="gizle"> 🙈 Sıralamayı gizle</label>
+      </div>
+      <div class="panel-satir" style="margin-top:14px">
+        <div>
+          <h3>⭐ Derinlik görevi yanıtları</h3>
+          <div id="yildizlar" class="gunluk"></div>
+        </div>
+        <div>
+          <h3>📜 Günlük</h3>
+          <div id="gunluk" class="gunluk"></div>
+        </div>
+      </div>
     </div>
+  </details>
 
-    <div class="kumanda" style="margin-top:12px">
-      <button class="btn btn-mavi" id="karnelerIndir">🖨 Tüm Karneleri İndir</button>
-      <span class="ipucu">Her öğrenci için bir A4 sayfa, tek yazdırılabilir belge.</span>
-    </div>
+  <!-- ============================ EN SONDA: Öğrenci Listesi yönetimi -->
+  <details class="bolum" id="bolumListe">
+    <summary><span class="bolum-ad">🧑‍🎓 Öğrenci Listesi yönetimi</span><span class="bolum-ozet" id="ozetListe"></span></summary>
+    <div class="bolum-ic">
+      <p class="ipucu">
+        Kaynak: <code>data/ogrenciler.json</code>. Değişiklikler <b>bu oturumda anında</b>
+        geçerlidir ama diske yazılmaz — kalıcılık için <b>⬇ Listeyi İndir</b> ile güncel
+        dosyayı al, depodaki <code>data/ogrenciler.json</code>'un üzerine koyup push'la.
+        <b>Kodlar dönem boyunca değişmez.</b>
+      </p>
 
-    <hr style="border:none;border-top:1px solid var(--cizgi);margin:14px 0">
-    <div class="kumanda">
-      <label class="btn btn-gri" for="oncekiCsv" style="cursor:pointer">📥 Önceki oturum CSV'sini yükle</label>
-      <input id="oncekiCsv" type="file" accept=".csv,text/csv" hidden>
-      <span id="oncekiDurum" class="ipucu">Yüklenirse öğrenci raporunda “geçen oturuma göre değişim” satırı görünür.</span>
-      <button class="btn btn-gri btn-kucuk" id="oncekiSil" hidden>✖ kaldır</button>
-    </div>
-  </div>
+      <div class="kumanda">
+        <label>Grup:
+          <select id="lfGrup" class="kucuk-secim"><option value="">Hepsi</option></select>
+        </label>
+        <label>Durum:
+          <select id="lfDurum" class="kucuk-secim">
+            <option value="">Hepsi</option>
+            <option value="aktif">Yalnız aktif</option>
+            <option value="pasif">Yalnız pasif</option>
+            <option value="misafir">Yalnız misafir</option>
+          </select>
+        </label>
+        <label>Ara:
+          <input id="lfArama" class="kucuk-secim" type="search" placeholder="🔎 isim ya da kod" style="min-width:180px">
+        </label>
+        <span class="rozet" id="lfSayim">—</span>
+        <span class="bosluk"></span>
+        <button class="btn btn-mavi" id="listeIndir">⬇ Listeyi İndir</button>
+      </div>
 
-  <div class="panel-satir">
-    <div class="kart">
-      <h2>⭐ Derinlik görevi yanıtları</h2>
-      <div id="yildizlar" class="gunluk"></div>
+      <div class="kumanda" style="margin-top:12px">
+        <button class="btn btn-yesil btn-kucuk" id="ogrenciEkle">➕ Öğrenci ekle</button>
+        <button class="btn btn-yesil btn-kucuk" id="misafirEkle">🎫 Misafir ekle</button>
+        <span class="ipucu">Misafir M-01, M-02… kodu alır; kalıcı listeye ve araştırma CSV'sine girmez.</span>
+      </div>
+
+      <table class="liste" style="margin-top:12px">
+        <thead><tr><th>Kod</th><th>İsim</th><th>Grup</th><th>Durum</th><th>İşlem</th></tr></thead>
+        <tbody id="listeGovde"></tbody>
+      </table>
     </div>
-    <div class="kart">
-      <h2>📜 Günlük</h2>
-      <div id="gunluk" class="gunluk"></div>
-    </div>
-  </div>
+  </details>
 </div>
 
 <!-- Öğrenci Raporu ekranı (yalnız öğretmen panelinde) -->
@@ -167,6 +252,7 @@
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="/js/teacher-rapor.js"></script>
+<script src="/js/teacher-liste.js"></script>
 <script src="/js/teacher.js"></script>
 </body>
 </html>

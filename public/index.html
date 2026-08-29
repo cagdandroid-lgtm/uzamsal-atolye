@@ -19,18 +19,9 @@
 </header>
 
 <main class="sahne-alan">
-  <!-- Giriş -->
-  <section id="ekranGiris" class="ekran kart">
-    <h1>🧊 Uzamsal Atölye</h1>
-    <p>Küpleri katla, yapıları çevir, aynısını inşa et. Adını yaz ve atölyeye katıl!</p>
-    <form class="giris-form" id="girisForm">
-      <label for="isim">Adın</label>
-      <input id="isim" maxlength="20" autocomplete="off" placeholder="Örn. Zeynep" required>
-      <button class="btn btn-yesil" type="submit">🚪 Atölyeye katıl</button>
-    </form>
-    <p class="uyari" id="girisHata" hidden></p>
-    <p class="ipucu">Sınıfta ya da uzaktan — herkes aynı bağlantıyı kullanır.</p>
-  </section>
+  <!-- Giriş: sınıf oturumu modeli — bekleme ekranı ya da isim kartları.
+       Öğrenci isim YAZMAZ ve grup SEÇMEZ; sunucu aktif grubun kartlarını yollar. -->
+  <section id="ekranLobi" class="ekran lobi"></section>
 
   <!-- Lobi / bekleme / duraklama -->
   <section id="ekranBilgi" class="ekran" hidden></section>
@@ -65,6 +56,7 @@
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="/js/render.js"></script>
+<script src="/js/lobby.js"></script>
 <script src="/js/fx.js"></script>
 <script src="/js/minigames.js"></script>
 <script src="/js/stations.js"></script>
